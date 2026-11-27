@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import {
-  REPO_DIR, SYSTEM_DIR, loadSystem, makeBear, makeNpc, queueDice, renderTemplate, state
+  REPO_DIR, SYSTEM_DIR, i18n, loadSystem, makeBear, makeNpc, queueDice, renderTemplate, state
 } from "../tests/helpers/foundry-mock.mjs";
 
 const OUT = path.join(REPO_DIR, "preview");
@@ -88,7 +88,10 @@ const shots = {
   "bear-narrow": windowFor(await renderSheet(BearSheet, sample), "bear-sheet", 440, sample.name, "fa-paw"),
   "npc": windowFor(await renderSheet(NpcSheet, makeNpc({ notes: "Night guard. Loves crosswords. Hates loud noises." })),
     "npc-sheet", 560, "Officer Dale Pembrook", "fa-user-secret"),
-  "chat": `<ol id="chat-log">${chatEntry(sample.name, bearCard)}${chatEntry(sample.name, criminalCard)}${chatEntry(maxed.name, maxedCard)}</ol>`
+  "chat": `<ol id="chat-log">${chatEntry(sample.name, bearCard)}${chatEntry(sample.name, criminalCard)}${chatEntry(maxed.name, maxedCard)}</ol>`,
+  "pdf-import": `<form class="application hh-import themed theme-dark" style="width:460px">
+    <header class="window-header"><i class="fa-solid fa-file-pdf"></i><h1>${i18n.localize("HONEY.Import.Title")}</h1></header>
+    <section class="window-content">${await renderTemplate("systems/honey-heist/templates/pdf-import.hbs", { busy: false })}</section></form>`
 };
 
 async function launchBrowser() {

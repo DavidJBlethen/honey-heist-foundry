@@ -60,7 +60,10 @@ export const state = {
   settings: {},
   settingValues: {},
   messages: [],
-  queuedDice: []
+  queuedDice: [],
+  menus: {},
+  notifications: [],
+  documents: { folders: [], tables: [], journal: [] }
 };
 
 /** Faces the next d6 rolls will show, in order. Unqueued dice show 4. */
@@ -127,14 +130,85 @@ export class MockChatMessage {
 export class MockActor { static documentName = "Actor"; }
 export class CoreActorSheet {}
 
+class MockApplicationV2 {
+  constructor(options = {}) { this.options = options; }
+  async _prepareContext() { return {}; }
+  async render() { this.rendered = true; return this; }
+  async close() { this.rendered = false; return this; }
+}
+
+/* ---------- World documents the importer creates, kept in state.documents ---------- */
+
+let nextId = 0;
+const newId = () => `mock${String(++nextId).padStart(12, "0")}`;
+
+/** An embedded collection: an array that also answers `.size` like Foundry's Collection. */
+class EmbeddedList extends Array {
+  static get [Symbol.species]() { return Array; }
+  get size() { return this.length; }
+}
+
+function mockDocumentClass(documentName, collection, embedded = {}) {
+  return class MockDocument {
+    static documentName = documentName;
+
+    static async create(data) {
+      const doc = new this(data);
+      state.documents[collection].push(doc);
+      return doc;
+    }
+
+    constructor(data) {
+      Object.assign(this, structuredClone(data));
+      this.id = newId();
+      this.uuid = `${documentName}.${this.id}`;
+      this.updates = [];
+      for (const field of Object.values(embedded)) {
+        this[field] = EmbeddedList.from(data[field] ?? [], child => ({ ...structuredClone(child), id: newId() }));
+      }
+    }
+
+    getFlag(scope, key) { return this.flags?.[scope]?.[key]; }
+
+    async update(changes) {
+      this.updates.push(changes);
+      Object.assign(this, structuredClone(changes));
+      return this;
+    }
+
+    async deleteEmbeddedDocuments(type, ids) {
+      const field = embedded[type];
+      this[field] = EmbeddedList.from(this[field].filter(child => !ids.includes(child.id)));
+    }
+
+    async createEmbeddedDocuments(type, list) {
+      const field = embedded[type];
+      this[field].push(...list.map(child => ({ ...structuredClone(child), id: newId() })));
+    }
+  };
+}
+
+export const MockFolder = mockDocumentClass("Folder", "folders");
+export const MockRollTable = mockDocumentClass("RollTable", "tables", { TableResult: "results" });
+export const MockJournalEntry = mockDocumentClass("JournalEntry", "journal", { JournalEntryPage: "pages" });
+
+export function resetDocuments() {
+  for (const list of Object.values(state.documents)) list.length = 0;
+}
+
 export function installFoundry() {
   globalThis.foundry = {
     abstract: { TypeDataModel: class TypeDataModel {} },
     data: { fields: { NumberField: Field, StringField: Field, SchemaField } },
     dice: { Roll: MockRoll },
-    utils: { getProperty: (obj, key) => key.split(".").reduce((o, k) => o?.[k], obj) },
+    utils: {
+      getProperty: (obj, key) => key.split(".").reduce((o, k) => o?.[k], obj),
+      getRoute: path => `/${path.replace(/^\//, "")}`,
+      escapeHTML: text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;").replaceAll("'", "&#x27;")
+    },
     applications: {
-      api: { HandlebarsApplicationMixin: Base => class extends Base {} },
+      api: { ApplicationV2: MockApplicationV2, HandlebarsApplicationMixin: Base => class extends Base {} },
       sheets: { ActorSheetV2: MockActorSheetV2 },
       apps: {
         DocumentSheetConfig: {
@@ -154,14 +228,25 @@ export function installFoundry() {
   globalThis.CONFIG = {
     Actor: { dataModels: {}, documentClass: MockActor },
     ChatMessage: { documentClass: MockChatMessage },
+    Folder: { documentClass: MockFolder },
+    RollTable: { documentClass: MockRollTable },
+    JournalEntry: { documentClass: MockJournalEntry },
     sounds: { dice: "sounds/dice.wav" }
   };
-  globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1 } };
+  globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1 }, JOURNAL_ENTRY_PAGE_FORMATS: { HTML: 1 } };
+  globalThis.ui = {
+    notifications: Object.fromEntries(["info", "warn", "error"].map(level =>
+      [level, (message, options) => state.notifications.push({ level, message, options })]))
+  };
   globalThis.game = {
     i18n,
-    user: { id: "user1" },
+    user: { id: "user1", isGM: true },
+    folders: state.documents.folders,
+    tables: state.documents.tables,
+    journal: state.documents.journal,
     settings: {
       register: (scope, key, config) => { state.settings[`${scope}.${key}`] = config; },
+      registerMenu: (scope, key, config) => { state.menus[`${scope}.${key}`] = config; },
       get: (scope, key) => {
         if (scope === "core" && key === "rollMode") return "publicroll";
         const id = `${scope}.${key}`;

@@ -1,0 +1,18 @@
+<div class="hh-import__body">
+  <p class="hh-import__hint">{{localize "HONEY.Import.Hint"}}</p>
+  <label class="hh-import__file">
+    <span>{{localize "HONEY.Import.File"}}</span>
+    <input type="file" name="pdf" accept="application/pdf,.pdf">
+  </label>
+  <p class="hh-import__note">{{localize "HONEY.Import.Note"}}</p>
+  <footer class="hh-import__actions">
+    <button type="button" class="{{#if busy}}is-disabled{{/if}}" data-action="import"
+            aria-disabled="{{#if busy}}true{{else}}false{{/if}}">
+      {{#if busy}}
+      <i class="fa-solid fa-spinner fa-spin"></i> {{localize "HONEY.Import.Working"}}
+      {{else}}
+      <i class="fa-solid fa-file-import"></i> {{localize "HONEY.Import.Button"}}
+      {{/if}}
+    </button>
+  </footer>
+</div>

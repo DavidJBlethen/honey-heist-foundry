@@ -460,3 +460,32 @@
   text-transform: none;
   transform: rotate(-3deg);
 }
+
+/* Rules PDF import dialog: core styles, just spacing. */
+.hh-import .hh-import__body {
+  display: grid;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.hh-import .hh-import__body p { margin: 0; }
+
+.hh-import .hh-import__file {
+  display: grid;
+  gap: 4px;
+}
+
+.hh-import .hh-import__note {
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.8;
+}
+
+.hh-import .hh-import__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hh-import .hh-import__actions .is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

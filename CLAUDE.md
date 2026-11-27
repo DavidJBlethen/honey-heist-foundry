@@ -11,11 +11,16 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   - `module/data.mjs`: `BearData`, `NpcData` (TypeDataModel)
   - `module/sheets.mjs`: `BearSheet`, `NpcSheet` (ActorSheetV2 + HandlebarsApplicationMixin)
   - `module/dice.mjs`: `rollStat`, `shiftStat`, `announceMaxed`
+  - `module/pdf/`: the rules-PDF importer. `extract.mjs` rebuilds positioned text from pdf.js operator
+    lists (getTextContent loses word breaks in letter-spaced text), `parse.mjs` turns it into headings,
+    paragraphs and numbered tables from layout alone, `importer.mjs` makes the RollTables, journal,
+    folders and the import dialog. extract and parse don't touch Foundry.
   - `templates/`: sheets and chat cards (`.hbs`)
   - `styles/`: `honey-heist.css` (sheets and cards), `fonts.css`
   - `lang/en.json`: every user-facing string
   - `assets/`: original art (`bear.svg` default portrait, `drip.svg`). `fonts/` holds the fonts and their licenses.
-- `tests/`: Node tests that run the system's real code against `tests/helpers/foundry-mock.mjs`
+- `tests/`: Node tests that run the system's real code against `tests/helpers/foundry-mock.mjs`.
+  `pdf-import.test.mjs` reads a made-up PDF written by `tests/helpers/make-pdf.mjs` with `pdfjs-dist`.
 - `tools/`: `preview.mjs` (screenshots), `build.mjs` (zip), `link.mjs` (dev link into Foundry)
 
 ## Commands
@@ -45,14 +50,21 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   card (`updateActor` hook).
 - New bears get `assets/bear.svg` and a linked, friendly token (`preCreateActor` hook). Art or token
   settings that arrive with the data are kept.
-- Macro API: `game.honeyHeist.rollStat(actor, stat, count)`, `game.honeyHeist.shiftStat(actor, from, to)`.
+- Macro API: `game.honeyHeist.rollStat(actor, stat, count)`, `game.honeyHeist.shiftStat(actor, from, to)`,
+  `game.honeyHeist.openPdfImport()`, `game.honeyHeist.importPdf(file)`.
+- Rules PDF import (GM, from Configure Settings > Honey Heist): reads the GM's own PDF in the browser
+  with the pdf.js Foundry serves at `scripts/pdfjs/` (always `isEvalSupported: false`). Numbered lists
+  become RollTables (die from the entry count), the rest a journal with one page per PDF page and the
+  tables embedded. Documents carry `flags.honey-heist.import`, so re-importing updates them in place.
+  It needs a PDF with real text; scans have none.
 
 ## Rules for changes
 
 - **Keep the game's own content out of the package.** Don't add Honey Heist's text or tables: the
   descriptor, bear type, skill, role and hat lists, the heist tables, or rules wording. Those fields
   stay free text. If the user wants pick-lists, load entries they supply, such as a RollTable or JSON
-  they create. Art stays original; draw no recognizable existing characters.
+  they create. Art stays original; draw no recognizable existing characters. The PDF importer reads
+  layout only: no game wording in its code, and test fixtures use invented text.
 - **Use the v13+ namespaced APIs only.** That means `foundry.applications.*`, `foundry.dice.Roll` and
   `CONFIG.<Document>.documentClass`. Never use the deprecated globals: `renderTemplate`, `FilePicker`,
   `DocumentSheetConfig`, `ActorSheet`, or bare `Roll`, `ChatMessage` and `Actor`. The mock leaves

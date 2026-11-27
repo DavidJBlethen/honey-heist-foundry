@@ -1,6 +1,7 @@
 import { BearData, NpcData } from "./module/data.mjs";
 import { BearSheet, NpcSheet } from "./module/sheets.mjs";
 import { STATS, STAT_MAX, SYSTEM_ID, announceMaxed, rollStat, shiftStat } from "./module/dice.mjs";
+import { PdfImportApp, importPdf } from "./module/pdf/importer.mjs";
 
 const DEFAULT_BEAR_ART = `systems/${SYSTEM_ID}/assets/bear.svg`;
 
@@ -36,8 +37,22 @@ Hooks.once("init", () => {
     default: "lte"
   });
 
+  game.settings.registerMenu(SYSTEM_ID, "importPdf", {
+    name: "HONEY.Import.Menu.Name",
+    label: "HONEY.Import.Menu.Label",
+    hint: "HONEY.Import.Menu.Hint",
+    icon: "fa-solid fa-file-pdf",
+    type: PdfImportApp,
+    restricted: true
+  });
+
   // For macros: game.honeyHeist.rollStat(actor, "bear", 2)
-  game.honeyHeist = { rollStat, shiftStat };
+  game.honeyHeist = {
+    rollStat,
+    shiftStat,
+    importPdf,
+    openPdfImport: () => new PdfImportApp().render({ force: true })
+  };
 });
 
 // New bears start with the bundled portrait and a linked, friendly token.

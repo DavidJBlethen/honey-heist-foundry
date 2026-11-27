@@ -75,6 +75,28 @@
         "lte": "A die equal to or under the stat",
         "lt": "A die under the stat"
       }
+    },
+    "Import": {
+      "Menu": {
+        "Name": "Rules PDF",
+        "Label": "Import rules from PDF",
+        "Hint": "Turn your copy of the rules into a journal and roll tables in this world."
+      },
+      "Title": "Import rules from PDF",
+      "Hint": "Pick your copy of the rules PDF. Each numbered list becomes a roll table, and the rest becomes a journal entry with a page per PDF page.",
+      "File": "Rules PDF",
+      "Note": "The PDF needs real text. A scan or photo of the page has none to read. Importing again updates the same tables and journal.",
+      "Button": "Import",
+      "Working": "Reading the PDF…",
+      "NoFile": "Choose a PDF first.",
+      "NotGM": "Only a GM can import rules.",
+      "NoText": "No text found in that PDF. It may be a scan, which can't be read.",
+      "Done": "Imported {tables} roll tables and {pages} journal pages.",
+      "Failed": "Couldn't import the PDF: {error}",
+      "DefaultName": "Rules",
+      "Page": "Page {number}",
+      "TablePart": "{name} ({part})",
+      "Untitled": "Table {number}"
     }
   }
 }
