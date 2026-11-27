@@ -15,7 +15,13 @@
       {{#each profileFields}}
       <label class="hh-field">
         <span class="hh-field__label">{{label}}</span>
-        <input type="text" name="{{name}}" value="{{value}}" placeholder="{{placeholder}}">
+        <span class="hh-field__value">
+          <input type="text" name="{{name}}" value="{{value}}" placeholder="{{placeholder}}">
+          {{#if roll}}
+          <button type="button" class="hh-field__roll" data-action="rollField" data-field="{{key}}"
+                  data-tooltip="{{roll.tooltip}}" aria-label="{{roll.tooltip}}"><i class="fa-solid fa-dice"></i></button>
+          {{/if}}
+        </span>
       </label>
       {{/each}}
     </div>

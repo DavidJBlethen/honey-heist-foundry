@@ -4,6 +4,7 @@
 // Re-importing updates the same documents (matched by flags) instead of making duplicates.
 
 import { SYSTEM_ID } from "../dice.mjs";
+import { FIELD_LABELS, guessFieldTables } from "../tables.mjs";
 import { extractPages } from "./extract.mjs";
 import { parseRulebook } from "./parse.mjs";
 
@@ -45,7 +46,8 @@ export async function readRulebook(data, pdfjs) {
 /**
  * Import a PDF File into the world. GM only.
  * @param {File} file
- * @returns {Promise<{journal: JournalEntry, tables: RollTable[]}>}
+ * @returns {Promise<{journal: JournalEntry, tables: RollTable[], linked: string[]}>}
+ *   `linked`: bear sheet fields that were unset and are now linked to an imported table.
  */
 export async function importPdf(file) {
   if (!game.user.isGM) throw new Error(game.i18n.localize("HONEY.Import.NotGM"));
@@ -54,7 +56,9 @@ export async function importPdf(file) {
   const hasText = book.tables.length || book.pages.some(p => p.blocks.length);
   if (!hasText) throw new Error(game.i18n.localize("HONEY.Import.NoText"));
   const title = file.name.replace(/\.pdf$/i, "").trim() || game.i18n.localize("HONEY.Import.DefaultName");
-  return createDocuments(book, { title });
+  const created = await createDocuments(book, { title });
+  const linked = await guessFieldTables(created.tables);
+  return { ...created, linked };
 }
 
 /**
@@ -187,8 +191,12 @@ export class PdfImportApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#busy = true;
     await this.render();
     try {
-      const { journal, tables } = await importPdf(file);
+      const { journal, tables, linked } = await importPdf(file);
       ui.notifications.info(game.i18n.format("HONEY.Import.Done", { tables: tables.length, pages: journal.pages.size }));
+      if (linked.length) {
+        const fields = linked.map(field => game.i18n.localize(FIELD_LABELS[field])).join(", ");
+        ui.notifications.info(game.i18n.format("HONEY.TableRoll.Linked", { fields }));
+      }
       await this.close();
       journal.sheet.render({ force: true });
     } catch (err) {

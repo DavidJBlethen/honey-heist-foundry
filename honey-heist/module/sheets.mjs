@@ -1,4 +1,5 @@
 import { STATS, STAT_MAX, SYSTEM_ID, rollStat, shiftStat, statLabel } from "./dice.mjs";
+import { ROLLABLE_FIELDS, rollField, tableFor } from "./tables.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -47,6 +48,7 @@ export class BearSheet extends HoneyActorSheet {
     window: { icon: "fa-solid fa-paw" },
     actions: {
       roll: BearSheet.#onRoll,
+      rollField: BearSheet.#onRollField,
       shift: BearSheet.#onShift
     }
   };
@@ -62,11 +64,21 @@ export class BearSheet extends HoneyActorSheet {
     const criminal = system.criminal.value;
     const i18n = game.i18n;
 
+    // A field linked to a RollTable the user can see gets a die that rolls it.
+    const rollFor = key => {
+      if (!this.isEditable || !ROLLABLE_FIELDS.includes(key)) return null;
+      const table = tableFor(key);
+      if (!table || table.visible === false) return null;
+      return { tooltip: i18n.format("HONEY.TableRoll.Tooltip", { table: table.name }) };
+    };
+
     const field = (key, label, placeholder) => ({
+      key,
       name: `system.${key}`,
       value: system[key],
       label: i18n.localize(`HONEY.Field.${label}`),
-      placeholder: i18n.localize(`HONEY.Placeholder.${placeholder ?? label}`)
+      placeholder: i18n.localize(`HONEY.Placeholder.${placeholder ?? label}`),
+      roll: rollFor(key)
     });
 
     const stats = Object.fromEntries(STATS.map(key => {
@@ -111,6 +123,11 @@ export class BearSheet extends HoneyActorSheet {
   static async #onRoll(event, target) {
     if (!this.isEditable) return;
     return rollStat(this.document, target.dataset.stat, Number(target.dataset.count));
+  }
+
+  static async #onRollField(event, target) {
+    if (!this.isEditable) return;
+    return rollField(this.document, target.dataset.field);
   }
 
   static async #onShift(event, target) {

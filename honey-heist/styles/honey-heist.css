@@ -489,3 +489,40 @@
   opacity: 0.6;
   pointer-events: none;
 }
+
+/* ---------- Roll-a-table dice beside profile fields ---------- */
+
+.honey-heist .hh-field__value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.honey-heist.sheet .hh-field__value input { flex: 1 1 auto; min-width: 0; }
+
+.honey-heist.sheet .hh-field__roll {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--hh-rule);
+  border-radius: 4px;
+  color: var(--hh-ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-field__roll:hover {
+  border-color: var(--hh-ink);
+  color: var(--hh-ink);
+  background: rgba(229, 154, 16, 0.25);
+}
+
+.honey-heist.sheet .hh-field__roll:focus-visible {
+  outline: 2px solid var(--hh-honey);
+  outline-offset: 1px;
+}

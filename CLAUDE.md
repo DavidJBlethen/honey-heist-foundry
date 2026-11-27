@@ -11,6 +11,8 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   - `module/data.mjs`: `BearData`, `NpcData` (TypeDataModel)
   - `module/sheets.mjs`: `BearSheet`, `NpcSheet` (ActorSheetV2 + HandlebarsApplicationMixin)
   - `module/dice.mjs`: `rollStat`, `shiftStat`, `announceMaxed`
+  - `module/tables.mjs`: which RollTable each sheet field rolls on (`rollField`, `guessFieldTables`);
+    `module/field-tables-app.mjs` is the GM dialog for those links
   - `module/pdf/`: the rules-PDF importer. `extract.mjs` rebuilds positioned text from pdf.js operator
     lists (getTextContent loses word breaks in letter-spaced text), `parse.mjs` turns it into headings,
     paragraphs and numbered tables from layout alone, `importer.mjs` makes the RollTables, journal,
@@ -51,7 +53,13 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
 - New bears get `assets/bear.svg` and a linked, friendly token (`preCreateActor` hook). Art or token
   settings that arrive with the data are kept.
 - Macro API: `game.honeyHeist.rollStat(actor, stat, count)`, `game.honeyHeist.shiftStat(actor, from, to)`,
-  `game.honeyHeist.openPdfImport()`, `game.honeyHeist.importPdf(file)`.
+  `game.honeyHeist.rollField(actor, field)`, `game.honeyHeist.openPdfImport()`,
+  `game.honeyHeist.importPdf(file)`.
+- Field dice: Descriptor, Type of bear, Role and Hat get a die when a RollTable is linked to them
+  (world setting `honey-heist.fieldTables`, GM menu "Sheet roll tables"). Rolling draws the table
+  (posted to chat with the user's roll visibility) and writes the result into the field; for Type of
+  bear a trailing "(...)" goes into Bear skill. Linking a table raises its default ownership to
+  Observer so players can roll from their sheets. An import links unset fields by table name.
 - Rules PDF import (GM, from Configure Settings > Honey Heist): reads the GM's own PDF in the browser
   with the pdf.js Foundry serves at `scripts/pdfjs/` (always `isEvalSupported: false`). Numbered lists
   become RollTables (die from the entry count), the rest a journal with one page per PDF page and the

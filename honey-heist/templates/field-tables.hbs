@@ -1,0 +1,20 @@
+<div class="hh-import__body">
+  <p class="hh-import__hint">{{localize "HONEY.TableRoll.Config.Hint"}}</p>
+  {{#each fields}}
+  <label class="hh-import__file">
+    <span>{{label}}</span>
+    <select data-field="{{field}}">
+      <option value="">{{localize "HONEY.TableRoll.Config.None"}}</option>
+      {{#each options}}
+      <option value="{{id}}"{{#if selected}} selected{{/if}}>{{name}}</option>
+      {{/each}}
+    </select>
+  </label>
+  {{/each}}
+  {{#unless hasTables}}
+  <p class="hh-import__note">{{localize "HONEY.TableRoll.Config.Empty"}}</p>
+  {{/unless}}
+  <footer class="hh-import__actions">
+    <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk"></i> {{localize "HONEY.TableRoll.Config.Save"}}</button>
+  </footer>
+</div>

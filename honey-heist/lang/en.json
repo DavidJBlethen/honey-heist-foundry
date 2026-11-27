@@ -97,6 +97,23 @@
       "Page": "Page {number}",
       "TablePart": "{name} ({part})",
       "Untitled": "Table {number}"
+    },
+    "TableRoll": {
+      "Tooltip": "Roll on {table}",
+      "NoTable": "No roll table is linked to {field}. A GM can link one in Sheet roll tables.",
+      "Linked": "Bear sheets can now roll: {fields}.",
+      "Menu": {
+        "Name": "Sheet roll tables",
+        "Label": "Link roll tables",
+        "Hint": "Choose the roll tables behind the dice next to Descriptor, Type of bear, Role and Hat."
+      },
+      "Config": {
+        "Title": "Sheet roll tables",
+        "Hint": "Pick the roll table each bear sheet field rolls on. Linked tables become visible to players so they can roll from their own sheets.",
+        "None": "No table",
+        "Empty": "This world has no roll tables yet. Import your rules PDF, or make your own.",
+        "Save": "Save"
+      }
     }
   }
 }

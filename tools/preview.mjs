@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import {
-  REPO_DIR, SYSTEM_DIR, i18n, loadSystem, makeBear, makeNpc, queueDice, renderTemplate, state
+  MockRollTable, REPO_DIR, SYSTEM_DIR, i18n, loadSystem, makeBear, makeNpc, queueDice, renderTemplate, state
 } from "../tests/helpers/foundry-mock.mjs";
 
 const OUT = path.join(REPO_DIR, "preview");
@@ -29,6 +29,15 @@ const maxed = makeBear({ name: "Mabel", stats: [6, 0], system: { bearType: "Spec
 
 const renderSheet = async (Sheet, actor) =>
   renderTemplate(Sheet.PARTS.dossier.template, await new Sheet({ document: actor })._prepareContext({}));
+
+// The blank bear shows the sheet with no tables linked; the rest show the dice beside each field.
+const blankSheet = await renderSheet(BearSheet, makeBear());
+const { setFieldTables } = await import(pathToFileURL(path.join(SYSTEM_DIR, "module/tables.mjs")).href);
+const links = {};
+for (const field of ["descriptor", "bearType", "role", "hat"]) {
+  links[field] = (await MockRollTable.create({ name: field, ownership: { default: 0 }, results: [] })).id;
+}
+await setFieldTables(links);
 
 queueDice(6, 2, 6);
 await dice.rollStat(sample, "bear", 3);
@@ -82,7 +91,7 @@ const chatEntry = (speaker, content) =>
   <div class="message-content">${content}</div></li>`;
 
 const shots = {
-  "bear-blank": windowFor(await renderSheet(BearSheet, makeBear()), "bear-sheet", 600, "New bear", "fa-paw"),
+  "bear-blank": windowFor(blankSheet, "bear-sheet", 600, "New bear", "fa-paw"),
   "bear-filled": windowFor(await renderSheet(BearSheet, sample), "bear-sheet", 600, sample.name, "fa-paw"),
   "bear-maxed": windowFor(await renderSheet(BearSheet, maxed), "bear-sheet", 600, maxed.name, "fa-paw"),
   "bear-narrow": windowFor(await renderSheet(BearSheet, sample), "bear-sheet", 440, sample.name, "fa-paw"),

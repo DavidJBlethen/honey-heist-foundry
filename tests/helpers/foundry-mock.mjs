@@ -54,6 +54,13 @@ export async function renderTemplate(templatePath, data) {
 
 /* ---------- Everything the system does, recorded ---------- */
 
+/** A world collection: an array with Foundry's get(id) and size. */
+class WorldList extends Array {
+  static get [Symbol.species]() { return Array; }
+  get(id) { return this.find(doc => doc.id === id); }
+  get size() { return this.length; }
+}
+
 export const state = {
   hooks: { once: {}, on: {} },
   sheetCalls: [],
@@ -63,7 +70,9 @@ export const state = {
   queuedDice: [],
   menus: {},
   notifications: [],
-  documents: { folders: [], tables: [], journal: [] }
+  documents: { folders: new WorldList(), tables: new WorldList(), journal: new WorldList() },
+  draws: [],
+  drawIndex: 0
 };
 
 /** Faces the next d6 rolls will show, in order. Unqueued dice show 4. */
@@ -172,8 +181,23 @@ function mockDocumentClass(documentName, collection, embedded = {}) {
 
     async update(changes) {
       this.updates.push(changes);
-      Object.assign(this, structuredClone(changes));
+      for (const [key, value] of Object.entries(structuredClone(changes))) {
+        const parts = key.split(".");
+        const last = parts.pop();
+        parts.reduce((o, k) => (o[k] ??= {}), this)[last] = value;
+      }
       return this;
+    }
+
+    /** Players can see it unless a test sets `visible = false`. */
+    get visible() { return this._visible ?? true; }
+    set visible(value) { this._visible = value; }
+
+    /** RollTable#draw: returns the result at state.drawIndex (default the first) and counts the draw. */
+    async draw(options) {
+      state.draws.push({ table: this, options });
+      const result = this.results?.[state.drawIndex ?? 0];
+      return { roll: null, results: result ? [result] : [] };
     }
 
     async deleteEmbeddedDocuments(type, ids) {
@@ -194,6 +218,8 @@ export const MockJournalEntry = mockDocumentClass("JournalEntry", "journal", { J
 
 export function resetDocuments() {
   for (const list of Object.values(state.documents)) list.length = 0;
+  state.draws.length = 0;
+  state.drawIndex = 0;
 }
 
 export function installFoundry() {
@@ -233,7 +259,11 @@ export function installFoundry() {
     JournalEntry: { documentClass: MockJournalEntry },
     sounds: { dice: "sounds/dice.wav" }
   };
-  globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIENDLY: 1 }, JOURNAL_ENTRY_PAGE_FORMATS: { HTML: 1 } };
+  globalThis.CONST = {
+    TOKEN_DISPOSITIONS: { FRIENDLY: 1 },
+    JOURNAL_ENTRY_PAGE_FORMATS: { HTML: 1 },
+    DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 }
+  };
   globalThis.ui = {
     notifications: Object.fromEntries(["info", "warn", "error"].map(level =>
       [level, (message, options) => state.notifications.push({ level, message, options })]))
@@ -247,6 +277,13 @@ export function installFoundry() {
     settings: {
       register: (scope, key, config) => { state.settings[`${scope}.${key}`] = config; },
       registerMenu: (scope, key, config) => { state.menus[`${scope}.${key}`] = config; },
+      set: async (scope, key, value) => {
+        const id = `${scope}.${key}`;
+        if (!(id in state.settings)) throw new Error(`Setting ${id} is not registered`);
+        state.settingValues[id] = value;
+        state.settings[id].onChange?.(value);
+        return value;
+      },
       get: (scope, key) => {
         if (scope === "core" && key === "rollMode") return "publicroll";
         const id = `${scope}.${key}`;

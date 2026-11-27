@@ -2,6 +2,15 @@ import { BearData, NpcData } from "./module/data.mjs";
 import { BearSheet, NpcSheet } from "./module/sheets.mjs";
 import { STATS, STAT_MAX, SYSTEM_ID, announceMaxed, rollStat, shiftStat } from "./module/dice.mjs";
 import { PdfImportApp, importPdf } from "./module/pdf/importer.mjs";
+import { FieldTablesApp } from "./module/field-tables-app.mjs";
+import { SETTING as FIELD_TABLES, fieldTables, rollField } from "./module/tables.mjs";
+
+/** Redraw open bear sheets, e.g. when roll tables are linked or unlinked. */
+function rerenderBearSheets() {
+  for (const app of foundry.applications.instances?.values() ?? []) {
+    if (app instanceof BearSheet && app.rendered) app.render();
+  }
+}
 
 const DEFAULT_BEAR_ART = `systems/${SYSTEM_ID}/assets/bear.svg`;
 
@@ -37,6 +46,23 @@ Hooks.once("init", () => {
     default: "lte"
   });
 
+  game.settings.register(SYSTEM_ID, FIELD_TABLES, {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: rerenderBearSheets
+  });
+
+  game.settings.registerMenu(SYSTEM_ID, "fieldTables", {
+    name: "HONEY.TableRoll.Menu.Name",
+    label: "HONEY.TableRoll.Menu.Label",
+    hint: "HONEY.TableRoll.Menu.Hint",
+    icon: "fa-solid fa-dice",
+    type: FieldTablesApp,
+    restricted: true
+  });
+
   game.settings.registerMenu(SYSTEM_ID, "importPdf", {
     name: "HONEY.Import.Menu.Name",
     label: "HONEY.Import.Menu.Label",
@@ -50,10 +76,18 @@ Hooks.once("init", () => {
   game.honeyHeist = {
     rollStat,
     shiftStat,
+    rollField,
     importPdf,
     openPdfImport: () => new PdfImportApp().render({ force: true })
   };
 });
+
+// A linked table that's renamed, re-permissioned or deleted changes the sheet's roll buttons.
+for (const hook of ["updateRollTable", "deleteRollTable"]) {
+  Hooks.on(hook, table => {
+    if (Object.values(fieldTables()).includes(table.id)) rerenderBearSheets();
+  });
+}
 
 // New bears start with the bundled portrait and a linked, friendly token.
 Hooks.on("preCreateActor", (actor, data) => {
