@@ -163,5 +163,13 @@ Not checked in a real Foundry. Read the console (F12) for errors and deprecation
 
 ## Releasing
 
-Bump `version` in `honey-heist/system.json` and `package.json`, then run `npm run build`. The user
-installs by replacing `Data/systems/honey-heist` with the folder from the zip; worlds keep their data.
+Published on GitHub (not the Foundry package store). `package.json` "repository" names the repo; the
+build turns it into the manifest's `url`, `manifest` and `download` links.
+
+1. Bump `version` in `honey-heist/system.json` and `package.json` (the build refuses a mismatch).
+2. `npm run build`: runs the tests, writes `dist/honey-heist.zip` and `dist/system.json`.
+3. Commit, tag `v<version>`, push, and make a GitHub release from the tag with both files attached.
+
+Users install with the manifest URL `https://github.com/<owner>/<repo>/releases/latest/download/system.json`,
+which always serves the newest release, so Foundry sees updates. The user's own copy runs through the
+dev link instead.
