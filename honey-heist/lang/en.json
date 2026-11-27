@@ -38,10 +38,8 @@
       "NPCNotes": "Who they are and what they're guarding"
     },
     "Roll": {
-      "Label": "Roll",
       "Group": "Roll for {stat}",
-      "Tooltip": "Roll {count}d6 for {stat}",
-      "Hint": "Roll one die, plus one for each thing in your favor.",
+      "Hint": "Bear skill or role in play? Roll two dice and keep the lowest.",
       "Heading": "{stat} roll",
       "Target": "Needs {threshold} or under on any die",
       "Impossible": "Can't succeed with {stat} at {value}",
@@ -57,7 +55,11 @@
           "success": "Smooth. Very smooth.",
           "failure": "The plan has a hole in it."
         }
-      }
+      },
+      "Plain": "Roll",
+      "PlainTooltip": "Roll {stat}: one die",
+      "Skill": "Skill or role",
+      "SkillTooltip": "Roll {stat} with your bear skill or role: two dice, keep the lowest"
     },
     "Shift": {
       "ToBear": "Move a point from Criminal to Bear",

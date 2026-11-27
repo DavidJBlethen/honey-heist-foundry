@@ -44,7 +44,9 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
 
 - Bear and Criminal are integers from 0 to 6 and both start at 3. They live in `system.bear.value`
   and `system.criminal.value`; `max: 6` is stored so token bars can show them.
-- Roll: the sheet offers 1 to 5 d6 per stat. A roll succeeds if any die is at or under the stat. The
+- Roll: per the rules, each stat has two buttons: Roll (1d6) and Skill or role (2d6, keep the lowest,
+  for when the bear's skill or role applies). A roll succeeds if any die is at or under the stat, which
+  for two dice is the same as checking the lowest. The macro still takes any count from 1 to 10. The
   world setting `honey-heist.rollRule` switches this to strictly under (`lt`).
 - Moving a point: arrow buttons on the bar move one point between the stats (`shiftStat`). Points
   never move automatically; the table decides when.

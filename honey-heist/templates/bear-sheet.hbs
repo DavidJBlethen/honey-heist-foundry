@@ -56,18 +56,16 @@
     </div>
 
     <div class="hh-roll hh-roll--bear" role="group" aria-label="{{stats.bear.rollLabel}}">
-      <span class="hh-roll__label">{{localize "HONEY.Roll.Label"}}</span>
-      {{#each stats.bear.dice}}
-      <button type="button" class="hh-die" data-action="roll" data-stat="bear" data-count="{{count}}"
-              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}">{{count}}</button>
+      {{#each stats.bear.rolls}}
+      <button type="button" class="hh-roll__btn" data-action="roll" data-stat="bear" data-count="{{count}}"
+              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>
       {{/each}}
     </div>
     <p class="hh-hint">{{localize "HONEY.Roll.Hint"}}</p>
     <div class="hh-roll hh-roll--criminal" role="group" aria-label="{{stats.criminal.rollLabel}}">
-      <span class="hh-roll__label">{{localize "HONEY.Roll.Label"}}</span>
-      {{#each stats.criminal.dice}}
-      <button type="button" class="hh-die" data-action="roll" data-stat="criminal" data-count="{{count}}"
-              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}">{{count}}</button>
+      {{#each stats.criminal.rolls}}
+      <button type="button" class="hh-roll__btn" data-action="roll" data-stat="criminal" data-count="{{count}}"
+              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>
       {{/each}}
     </div>
   </section>

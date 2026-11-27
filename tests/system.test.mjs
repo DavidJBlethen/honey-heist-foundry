@@ -135,9 +135,20 @@ describe("bear sheet", () => {
     assert.equal(context.maxed, null);
     assert.ok(context.canShiftToBear && context.canShiftToCriminal);
     assert.equal(context.profileFields.length, 5);
-    assert.equal((html.match(/data-action="roll"/g) ?? []).length, 10);
+    assert.equal((html.match(/data-action="roll"/g) ?? []).length, 4);
     assert.doesNotMatch(html, /hh-banner/);
     assert.doesNotMatch(html, /<button(?![^>]*type="button")/, "every button needs type=button inside the sheet's form");
+  });
+
+  it("offers only the rules' two rolls per stat: one die, or two for skill or role", async () => {
+    const { context, html } = await renderBear(makeBear());
+    for (const stat of ["bear", "criminal"]) {
+      assert.deepEqual(context.stats[stat].rolls.map(r => [r.count, r.label]), [[1, "Roll"], [2, "Skill or role"]]);
+      assert.match(html, new RegExp(`data-stat="${stat}" data-count="1"`));
+      assert.match(html, new RegExp(`data-stat="${stat}" data-count="2"`));
+    }
+    assert.doesNotMatch(html, /data-count="[3-9]"/);
+    assert.match(context.stats.bear.rolls[1].tooltip, /two dice, keep the lowest/);
   });
 
   it("shows a gap when the stats don't add up to 6", async () => {

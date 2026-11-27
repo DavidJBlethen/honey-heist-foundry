@@ -158,7 +158,8 @@
   grid-template-areas:
     "bear . criminal"
     "bar bar bar"
-    "rollbear hint rollcriminal";
+    "rollbear . rollcriminal"
+    "hint hint hint";
   align-items: center;
   column-gap: 18px;
   row-gap: 10px;
@@ -249,32 +250,28 @@
 .honey-heist .hh-roll--bear { grid-area: rollbear; --hh-stat: var(--hh-bear); }
 .honey-heist .hh-roll--criminal { grid-area: rollcriminal; justify-self: end; --hh-stat: var(--hh-criminal); }
 
-.honey-heist .hh-roll__label {
-  margin-right: 4px;
-  color: var(--hh-ink-soft);
-  font-size: 13px;
-}
-
-.honey-heist.sheet .hh-die {
+.honey-heist.sheet .hh-roll__btn {
   all: unset;
   box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
   border: 2px solid var(--hh-stat);
   border-radius: 6px;
   color: var(--hh-stat);
-  font: 400 15px/1 var(--hh-stencil);
+  font: 400 14px/1 var(--hh-type);
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.honey-heist.sheet .hh-die:hover {
+.honey-heist.sheet .hh-roll__btn:hover {
   background: var(--hh-stat);
   color: var(--hh-on-dark);
 }
 
-.honey-heist.sheet .hh-die:active { transform: translateY(1px); }
+.honey-heist.sheet .hh-roll__btn:active { transform: translateY(1px); }
 
 .honey-heist .hh-hint {
   grid-area: hint;
@@ -285,7 +282,7 @@
   text-align: center;
 }
 
-.honey-heist.sheet .hh-die:focus-visible,
+.honey-heist.sheet .hh-roll__btn:focus-visible,
 .honey-heist.sheet .hh-shift__btn:focus-visible,
 .honey-heist.sheet .hh-mugshot__photo:focus-visible {
   outline: 2px solid var(--hh-ink);

@@ -5,7 +5,12 @@ const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
 const TEMPLATES = `systems/${SYSTEM_ID}/templates`;
-const DICE_COUNTS = [1, 2, 3, 4, 5];
+// The two rolls the rules allow: one die, or two keeping the lowest when your bear skill or role applies.
+// (Any die at or under the stat succeeds, which is the same as checking the lowest.)
+const ROLLS = [
+  { count: 1, kind: "Plain", icon: "fa-dice-one" },
+  { count: 2, kind: "Skill", icon: "fa-dice" }
+];
 
 /** Shared behaviour: the manila dossier look, autosave, and portrait picking. */
 class HoneyActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
@@ -87,9 +92,11 @@ export class BearSheet extends HoneyActorSheet {
         label,
         value: system[key].value,
         rollLabel: i18n.format("HONEY.Roll.Group", { stat: label }),
-        dice: DICE_COUNTS.map(count => ({
+        rolls: ROLLS.map(({ count, kind, icon }) => ({
           count,
-          tooltip: i18n.format("HONEY.Roll.Tooltip", { count, stat: label })
+          icon,
+          label: i18n.localize(`HONEY.Roll.${kind}`),
+          tooltip: i18n.format(`HONEY.Roll.${kind}Tooltip`, { stat: label })
         }))
       }];
     }));
