@@ -3,7 +3,7 @@ import { BearSheet, NpcSheet } from "./module/sheets.mjs";
 import { STATS, STAT_MAX, SYSTEM_ID, announceMaxed, rollStat, shiftStat } from "./module/dice.mjs";
 import { PdfImportApp, importPdf } from "./module/pdf/importer.mjs";
 import { FieldTablesApp } from "./module/field-tables-app.mjs";
-import { SETTING as FIELD_TABLES, fieldTables, rollField } from "./module/tables.mjs";
+import { SETTING as FIELD_TABLES, fieldTables, rollAllFields, rollField } from "./module/tables.mjs";
 import { SETTING as HEIST_TABLES } from "./module/heist.mjs";
 import { HeistTablesApp, openHeistBuilder } from "./module/heist-app.mjs";
 import { newBearPortrait, onPreUpdate as portraitPreUpdate, syncPlacedTokens } from "./module/portrait-sync.mjs";
@@ -95,6 +95,7 @@ Hooks.once("init", () => {
     rollStat,
     shiftStat,
     rollField,
+    rollAllFields,
     planHeist: openHeistBuilder,
     importPdf,
     openPdfImport: () => new PdfImportApp().render({ force: true })

@@ -1,5 +1,5 @@
 import { STATS, STAT_MAX, SYSTEM_ID, rollStat, shiftStat, statLabel } from "./dice.mjs";
-import { ROLLABLE_FIELDS, rollField, tableFor } from "./tables.mjs";
+import { FIELD_LABELS, ROLLABLE_FIELDS, linkedFields, rollAllFields, rollField, tableFor } from "./tables.mjs";
 import { isGeneratedPortrait } from "./portrait.mjs";
 import { drawnPortraitChanges } from "./portrait-sync.mjs";
 
@@ -56,6 +56,7 @@ export class BearSheet extends HoneyActorSheet {
     actions: {
       roll: BearSheet.#onRoll,
       rollField: BearSheet.#onRollField,
+      rollAllFields: BearSheet.#onRollAllFields,
       usePortrait: BearSheet.#onUsePortrait,
       shift: BearSheet.#onShift
     }
@@ -106,7 +107,15 @@ export class BearSheet extends HoneyActorSheet {
 
     const maxed = bear >= STAT_MAX ? "bear" : criminal >= STAT_MAX ? "criminal" : null;
 
+    // One button that rolls every linked field the user can see.
+    const allFields = this.isEditable ? linkedFields().filter(key => tableFor(key)?.visible !== false) : [];
+    const rollAll = allFields.length > 1 ? {
+      label: i18n.localize("HONEY.TableRoll.All"),
+      tooltip: i18n.format("HONEY.TableRoll.AllTooltip", { fields: allFields.map(key => i18n.localize(FIELD_LABELS[key])).join(", ") })
+    } : null;
+
     return Object.assign(context, {
+      rollAll,
       canDrawPortrait: this.isEditable && !isGeneratedPortrait(this.document.img),
       profileFields: [
         field("descriptor", "Descriptor"),
@@ -139,6 +148,11 @@ export class BearSheet extends HoneyActorSheet {
   static async #onUsePortrait() {
     if (!this.isEditable) return;
     return this.document.update(drawnPortraitChanges(this.document, this.document.system));
+  }
+
+  static async #onRollAllFields() {
+    if (!this.isEditable) return;
+    return rollAllFields(this.document);
   }
 
   static async #onRollField(event, target) {

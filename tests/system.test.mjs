@@ -124,7 +124,7 @@ describe("data model", () => {
 
 describe("bear sheet", () => {
   it("has roll, shift and portrait actions", () => {
-    assert.deepEqual(Object.keys(actions).sort(), ["editImage", "roll", "rollField", "shift", "usePortrait"]);
+    assert.deepEqual(Object.keys(actions).sort(), ["editImage", "roll", "rollAllFields", "rollField", "shift", "usePortrait"]);
   });
 
   it("renders a fresh bear at 3/3", async () => {

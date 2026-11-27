@@ -115,7 +115,10 @@
         "None": "No table",
         "Empty": "This world has no roll tables yet. Import your rules PDF, or make your own.",
         "Save": "Save"
-      }
+      },
+      "All": "Roll all",
+      "AllTooltip": "Roll {fields} at once",
+      "NoneLinked": "No roll tables are linked to this sheet. A GM can link them in Sheet roll tables."
     },
     "Heist": {
       "Button": "Plan a heist",

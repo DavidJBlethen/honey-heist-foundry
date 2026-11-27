@@ -89,13 +89,13 @@ describe("dice on the bear sheet", () => {
     assert.doesNotMatch((await renderBear(makeBear())).html, /rollField/);
   });
 
-  it("rolls the table, posts it, and fills in the field", async () => {
+  it("rolls the table quietly and fills in the field", async () => {
     await tables.setFieldTables({ descriptor: mood.id });
     const bear = makeBear();
-    state.drawIndex = 1;
+    state.rollQueue.push(1);
     await actions.rollField.call(new BearSheet({ document: bear }), {}, { dataset: { field: "descriptor" } });
-    assert.equal(state.draws.length, 1);
-    assert.equal(state.draws[0].table, mood);
+    assert.deepEqual(state.rolls, [mood]);
+    assert.equal(state.draws.length, 0, "nothing posted to chat or marked drawn");
     assert.equal(bear.system.descriptor, "Sleepy");
   });
 
@@ -104,10 +104,10 @@ describe("dice on the bear sheet", () => {
     const bear = makeBear();
     await tables.rollField(bear, "bearType");
     assert.deepEqual([bear.system.bearType, bear.system.skill], ["Wolf", "Howl"]);
-    state.drawIndex = 1;
+    state.rollQueue.push(1);
     await tables.rollField(bear, "bearType");
     assert.deepEqual([bear.system.bearType, bear.system.skill], ["Owl", "See in the dark"]);
-    state.drawIndex = 2;
+    state.rollQueue.push(2);
     await tables.rollField(bear, "bearType");
     assert.deepEqual([bear.system.bearType, bear.system.skill], ["Plain", "See in the dark"]);
   });
@@ -116,8 +116,35 @@ describe("dice on the bear sheet", () => {
     await tables.setFieldTables({ hat: lid.id });
     const bear = makeBear({ editable: false });
     await actions.rollField.call(new BearSheet({ document: bear }), {}, { dataset: { field: "hat" } });
-    assert.equal(state.draws.length, 0);
+    assert.equal(state.rolls.length, 0);
     assert.equal(bear.updates.length, 0);
+  });
+
+  it("rolls every linked field in one go, as one update, without chat", async () => {
+    await tables.setFieldTables({ descriptor: mood.id, bearType: beast.id, hat: lid.id });
+    const bear = makeBear();
+    state.rollQueue.push(1, 1, 0);
+    await actions.rollAllFields.call(new BearSheet({ document: bear }), {}, {});
+    assert.deepEqual(bear.updates, [{
+      "system.descriptor": "Sleepy", "system.bearType": "Owl", "system.skill": "See in the dark", "system.hat": "Beret"
+    }]);
+    assert.equal(state.rolls.length, 3);
+    assert.equal(state.draws.length, 0);
+  });
+
+  it("offers Roll all only when two or more fields are linked", async () => {
+    await tables.setFieldTables({ hat: lid.id });
+    assert.equal((await renderBear(makeBear())).context.rollAll, null);
+    await tables.setFieldTables({ hat: lid.id, role: gig.id });
+    const { context, html } = await renderBear(makeBear());
+    assert.deepEqual(context.rollAll, { label: "Roll all", tooltip: "Roll Role, Hat at once" });
+    assert.match(html, /<button type="button" class="hh-roll-all" data-action="rollAllFields"/);
+    assert.equal((await renderBear(makeBear({ editable: false }))).context.rollAll, null);
+  });
+
+  it("explains when nothing is linked", async () => {
+    assert.equal(await tables.rollAllFields(makeBear()), null);
+    assert.equal(state.notifications.at(-1).level, "warn");
   });
 
   it("warns when a field has no table, and ignores other fields", async () => {
@@ -126,7 +153,7 @@ describe("dice on the bear sheet", () => {
     assert.equal(state.notifications.at(-1).level, "warn");
     assert.match(state.notifications.at(-1).message, /No roll table is linked to Role/);
     assert.equal(await tables.rollField(bear, "notes"), null);
-    assert.equal(state.draws.length, 0);
+    assert.equal(state.rolls.length, 0);
   });
 
   it("redraws open bear sheets when links change", async () => {

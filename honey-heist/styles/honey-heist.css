@@ -599,3 +599,38 @@
   outline: 2px solid var(--hh-ink);
   outline-offset: -2px;
 }
+
+/* ---------- Roll every linked field at once ---------- */
+
+.honey-heist .hh-fields__all {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.honey-heist.sheet .hh-roll-all {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--hh-rule);
+  border-radius: 4px;
+  color: var(--hh-ink-soft);
+  font: 400 13px/1 var(--hh-type);
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-roll-all:hover {
+  border-color: var(--hh-ink);
+  color: var(--hh-ink);
+  background: rgba(229, 154, 16, 0.25);
+}
+
+.honey-heist.sheet .hh-roll-all:focus-visible {
+  outline: 2px solid var(--hh-honey);
+  outline-offset: 1px;
+}

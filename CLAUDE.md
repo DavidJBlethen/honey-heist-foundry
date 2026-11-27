@@ -69,8 +69,9 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   `game.honeyHeist.rollField(actor, field)`, `game.honeyHeist.openPdfImport()`,
   `game.honeyHeist.importPdf(file)`.
 - Field dice: Descriptor, Type of bear, Role and Hat get a die when a RollTable is linked to them
-  (world setting `honey-heist.fieldTables`, GM menu "Sheet roll tables"). Rolling draws the table
-  (posted to chat with the user's roll visibility) and writes the result into the field; for Type of
+  (world setting `honey-heist.fieldTables`, GM menu "Sheet roll tables"). Rolling uses
+  `RollTable#roll` (nothing posted to chat, nothing marked drawn) and writes the result into the field;
+  "Roll all" under the fields rolls every linked field in one actor update (one portrait redraw); for Type of
   bear a trailing "(...)" goes into Bear skill. Linking a table raises its default ownership to
   Observer so players can roll from their sheets. An import links unset fields by table name.
 - Heist planner (GM, "Plan a heist" at the top of the Journal sidebar, or `game.honeyHeist.planHeist()`):

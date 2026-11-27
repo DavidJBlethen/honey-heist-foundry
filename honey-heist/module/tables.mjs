@@ -74,8 +74,24 @@ export async function guessFieldTables(tables) {
 }
 
 /**
- * Roll a field's table, post the draw to chat, and write the result into the field.
+ * Roll one field's table quietly (nothing goes to chat) and return the changes it makes.
  * For Type of bear, a trailing "(...)" goes into Bear skill: "Wolf (Howl)" -> Wolf / Howl.
+ */
+async function rolledChanges(table, field) {
+  const { results } = await table.roll();
+  const text = results.map(resultText).filter(Boolean).join(", ");
+  if (!text) return {};
+  const changes = { [`system.${field}`]: text };
+  const withSkill = field === "bearType" ? /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(text) : null;
+  if (withSkill) {
+    changes["system.bearType"] = withSkill[1].trim();
+    changes["system.skill"] = withSkill[2].trim().replace(/\.$/, "");
+  }
+  return changes;
+}
+
+/**
+ * Roll a field's table and write the result into the field. Nothing is posted to chat.
  * @returns {Promise<object|null>} The actor changes made
  */
 export async function rollField(actor, field) {
@@ -85,16 +101,29 @@ export async function rollField(actor, field) {
     ui.notifications.warn(game.i18n.format("HONEY.TableRoll.NoTable", { field: game.i18n.localize(FIELD_LABELS[field]) }));
     return null;
   }
-  const { results } = await table.draw();
-  const text = results.map(resultText).filter(Boolean).join(", ");
-  if (!text) return null;
+  const changes = await rolledChanges(table, field);
+  if (!Object.keys(changes).length) return null;
+  await actor.update(changes);
+  return changes;
+}
 
-  const changes = { [`system.${field}`]: text };
-  const withSkill = field === "bearType" ? /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(text) : null;
-  if (withSkill) {
-    changes["system.bearType"] = withSkill[1].trim();
-    changes["system.skill"] = withSkill[2].trim().replace(/\.$/, "");
+/** Fields that have a table linked, in sheet order. */
+export const linkedFields = () => ROLLABLE_FIELDS.filter(field => tableFor(field));
+
+/**
+ * Roll every linked field at once and save them in one update, so the portrait redraws once.
+ * Nothing is posted to chat.
+ * @returns {Promise<object|null>} The actor changes made
+ */
+export async function rollAllFields(actor) {
+  const fields = linkedFields();
+  if (!fields.length) {
+    ui.notifications.warn("HONEY.TableRoll.NoneLinked", { localize: true });
+    return null;
   }
+  const changes = {};
+  for (const field of fields) Object.assign(changes, await rolledChanges(tableFor(field), field));
+  if (!Object.keys(changes).length) return null;
   await actor.update(changes);
   return changes;
 }

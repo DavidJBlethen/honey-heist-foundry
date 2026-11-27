@@ -28,6 +28,12 @@
         </span>
       </label>
       {{/each}}
+      {{#if rollAll}}
+      <div class="hh-fields__all">
+        <button type="button" class="hh-roll-all" data-action="rollAllFields"
+                data-tooltip="{{rollAll.tooltip}}" aria-label="{{rollAll.tooltip}}"><i class="fa-solid fa-dice"></i> {{rollAll.label}}</button>
+      </div>
+      {{/if}}
     </div>
   </div>
 
