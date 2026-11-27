@@ -112,15 +112,26 @@ tug-of-war bar; keep everything else quiet.
   can't leak in.
 - Narrow windows use a container query on `.hh-dossier`.
 
+## Confirmed in Foundry v14
+
+Checked by the user in v14.364 (2026-11-27, version 1.1.1):
+
+- the system loads, and the bear sheet registers and opens in place of the core sheet
+- edits on the sheet save (the portrait button once carried `data-edit`, which made every submit fail)
+- Roll and Skill or role buttons roll and post to chat
+- the rules PDF import makes the roll tables and the journal, with tables embedded
+- field dice roll their linked tables and fill the fields, including Type of bear into Bear skill
+
 ## Not verified yet
 
-The package has never run inside a real Foundry. First, load it in v14 and read the console (F12)
-for errors and deprecation warnings. The likeliest trouble spots:
+Not checked in a real Foundry. Read the console (F12) for errors and deprecation warnings when you do:
 
-- sheet registration (`DocumentSheetConfig`, and unregistering the core sheet via `foundry.appv1`)
 - `FilePicker.implementation` in the portrait picker
-- roll visibility through `roll.toMessage`
+- roll visibility other than public (GM only, blind, self) through `roll.toMessage` and `RollTable#draw`
 - token bars from `CONFIG.Actor.trackableAttributes`
+- the chat card when a stat reaches 6
+- a player (not GM) rolling field dice on a linked table
+- NPC sheets
 
 ## Releasing
 
