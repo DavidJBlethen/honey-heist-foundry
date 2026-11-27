@@ -82,9 +82,15 @@ describe("rolling a plan", () => {
     assert.deepEqual(lines, [{ heading: "Lair", values: ["Cold Cave"] }]);
   });
 
-  it("writes headings, escaped values, and a list when a table is rolled more than once", () => {
+  it("writes a case file: a stamp, then a label over each value, a list when rolled more than once", () => {
     const html = heist.planHtml([{ heading: "Boss", values: ["Sly"] }, { heading: "Alarms", values: ["Bells", "<Lasers> & co"] }]);
-    assert.equal(html, "<h2>Boss</h2>\n<p>Sly</p>\n<h2>Alarms</h2>\n<ul><li>Bells</li><li>&lt;Lasers&gt; &amp; co</li></ul>");
+    assert.equal(html, [
+      `<div class="hh-plan">`,
+      `<p class="hh-plan__stamp">Case file</p>`,
+      `<div class="hh-plan__item"><h3 class="hh-plan__label">Boss</h3><p class="hh-plan__value">Sly</p></div>`,
+      `<div class="hh-plan__item"><h3 class="hh-plan__label">Alarms</h3><ul class="hh-plan__value"><li>Bells</li><li>&lt;Lasers&gt; &amp; co</li></ul></div>`,
+      `</div>`
+    ].join("\n"));
   });
 
   it("creates a GM-only journal entry with the plan", async () => {
@@ -94,7 +100,7 @@ describe("rolling a plan", () => {
     assert.equal(journal.ownership.default, 0);
     assert.equal(journal.pages.length, 1);
     assert.equal(journal.pages[0].text.format, 1);
-    assert.match(journal.pages[0].text.content, /<h2>Venue<\/h2>\n<p>Damp Barn<\/p>/);
+    assert.match(journal.pages[0].text.content, /<h3 class="hh-plan__label">Venue<\/h3><p class="hh-plan__value">Damp Barn<\/p>/);
     assert.equal(journal.flags["honey-heist"].heist, true);
   });
 });

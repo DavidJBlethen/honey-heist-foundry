@@ -115,14 +115,20 @@ export function planLines(rows) {
   return lines;
 }
 
+/**
+ * The plan as a manila case file, styled by .hh-plan in honey-heist.css: a stamp, then each line
+ * as a small label over a large typed value. Plain elements, so it stays editable in the journal.
+ */
 export function planHtml(lines) {
   const escape = text => foundry.utils.escapeHTML(text);
-  return lines.map(({ heading, values }) => {
-    const body = values.length > 1
-      ? `<ul>${values.map(v => `<li>${escape(v)}</li>`).join("")}</ul>`
-      : `<p>${escape(values[0] ?? "")}</p>`;
-    return `<h2>${escape(heading)}</h2>\n${body}`;
-  }).join("\n");
+  const items = lines.map(({ heading, values }) => {
+    const value = values.length > 1
+      ? `<ul class="hh-plan__value">${values.map(v => `<li>${escape(v)}</li>`).join("")}</ul>`
+      : `<p class="hh-plan__value">${escape(values[0] ?? "")}</p>`;
+    return `<div class="hh-plan__item"><h3 class="hh-plan__label">${escape(heading)}</h3>${value}</div>`;
+  });
+  const stamp = `<p class="hh-plan__stamp">${escape(game.i18n.localize("HONEY.Heist.Stamp"))}</p>`;
+  return `<div class="hh-plan">\n${stamp}\n${items.join("\n")}\n</div>`;
 }
 
 /**

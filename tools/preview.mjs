@@ -57,7 +57,10 @@ await setup("Security", "security", ["Motion sensors", "Two very alert geese", "
 const { HeistBuilderApp } = await import(pathToFileURL(path.join(SYSTEM_DIR, "module/heist-app.mjs")).href);
 
 state.rollQueue.push(1, 2, 0, 0, 1);
-const heistHtml = await renderTemplate(HeistBuilderApp.PARTS.form.template, await new HeistBuilderApp()._prepareContext({}));
+const builder = new HeistBuilderApp();
+const heistHtml = await renderTemplate(HeistBuilderApp.PARTS.form.template, await builder._prepareContext({}));
+const heistModule = await import(pathToFileURL(path.join(SYSTEM_DIR, "module/heist.mjs")).href);
+const planHtml = heistModule.planHtml(heistModule.planLines(builder.rows));
 
 queueDice(6, 2, 6);
 await dice.rollStat(sample, "bear", 3);
@@ -114,6 +117,11 @@ const shots = {
   "bear-blank": windowFor(blankSheet, "bear-sheet", 600, "New bear", "fa-paw"),
   "bear-filled": windowFor(await renderSheet(BearSheet, sample), "bear-sheet", 600, sample.name, "fa-paw"),
   "bear-maxed": windowFor(await renderSheet(BearSheet, maxed), "bear-sheet", 600, maxed.name, "fa-paw"),
+  "bear-locked": windowFor(await renderSheet(BearSheet, { ...sample, flags: { "honey-heist": { locked: true } } }),
+    "bear-sheet", 600, sample.name, "fa-paw"),
+  "heist-journal": `<div class="application journal-sheet themed theme-dark" style="width:560px">
+    <header class="window-header"><i class="fa-solid fa-book-open"></i><h1>The heist</h1></header>
+    <section class="window-content"><article class="journal-page-content"><h1>The heist</h1>${planHtml}</article></section></div>`,
   "bear-narrow": windowFor(await renderSheet(BearSheet, sample), "bear-sheet", 440, sample.name, "fa-paw"),
   "npc": windowFor(await renderSheet(NpcSheet, makeNpc({ notes: "Night guard. Loves crosswords. Hates loud noises." })),
     "npc-sheet", 560, "Officer Dale Pembrook", "fa-user-secret"),

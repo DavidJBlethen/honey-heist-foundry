@@ -74,9 +74,13 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   "Roll all" under the fields rolls every linked field in one actor update (one portrait redraw); for Type of
   bear a trailing "(...)" goes into Bear skill. Linking a table raises its default ownership to
   Observer so players can roll from their sheets. An import links unset fields by table name.
+- Lock in / Edit (bear sheet, `flags.honey-heist.locked`): a locked file makes the name and profile
+  read-only and hides the field dice, Roll all and portrait changes (`canEditIdentity`); stat rolls, point
+  moves, Stuff and Notes stay open. Shared by everyone, toggled by anyone who can edit the bear.
 - Heist planner (GM, "Plan a heist" at the top of the Journal sidebar, or `game.honeyHeist.planHeist()`):
   rolls the setup tables privately with `RollTable#roll` (nothing posted, nothing marked drawn), lets
-  the GM reroll or pick each line, and writes a GM-only journal entry. The tables are a world setting
+  the GM reroll or pick each line, and writes a GM-only journal entry laid out as a case file (`.hh-plan` in the CSS: stamp, then a label
+  over each value). The tables are a world setting
   (`honey-heist.heistTables`, "Heist tables" menu); until it's saved they're every imported table not
   behind a sheet field, two rolls if the table's description says "roll twice". Tables that are parts
   of one heading (import flag `heading`/`part`, or a "Name (2)" name) read as one line in the journal.

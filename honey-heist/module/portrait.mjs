@@ -299,11 +299,14 @@ export const HATS = [
   {
     key: "flatcap",
     words: /\b(flat[\s-]?cap|newsboy|cabbie|ivy\s+cap|cap)\b/i,
-    shape: `<path d="M72 84C72 58 100 48 128 48C160 48 184 60 188 78C200 82 204 92 198 96C170 98 118 96 72 84Z"/>`,
-    art: `<g stroke="#3f342a" stroke-width="3" stroke-linejoin="round"><path d="M72 84C72 58 100 48 128 48C160 48 184 60 188 78C160 88 112 90 72 84Z" fill="#7d6a55"/>`
-      + `<path d="M150 84C174 82 196 86 198 96C170 99 140 98 120 93Z" fill="#5f5040"/></g>`
-      + `<path d="M86 60L160 84M98 54L178 74M80 72L130 88" stroke="#6a5a48" stroke-width="2" fill="none"/>`
-      + `<circle cx="132" cy="50" r="4" fill="#5f5040"/>`
+    shape: `<path d="M72 84C72 60 98 50 128 50C158 50 184 60 184 84Z"/><path d="M84 80C100 99 156 99 172 80Z"/>`,
+    art: `<clipPath id="hh-cap"><path d="M72 84C72 60 98 50 128 50C158 50 184 60 184 84Q128 92 72 84Z"/></clipPath>`
+      + `<path d="M72 84C72 60 98 50 128 50C158 50 184 60 184 84Q128 92 72 84Z" fill="#7d6a55"/>`
+      + `<path clip-path="url(#hh-cap)" d="M70 46L50 92M84 46L64 92M98 46L78 92M112 46L92 92M126 46L106 92M140 46L120 92M154 46L134 92M168 46L148 92M182 46L162 92M196 46L176 92" stroke="#6a5a48" stroke-width="2" fill="none"/>`
+      + `<path d="M72 84C72 60 98 50 128 50C158 50 184 60 184 84Q128 92 72 84Z" fill="none" stroke="#3f342a" stroke-width="3" stroke-linejoin="round"/>`
+      + stroke("M82 70Q128 58 174 70", "#5f5040", 2.5)
+      + `<path d="M84 82C100 99 156 99 172 82C156 90 100 90 84 82Z" fill="#5f5040" stroke="#3f342a" stroke-width="3" stroke-linejoin="round"/>`
+      + `<circle cx="128" cy="53" r="4" fill="#5f5040" stroke="#3f342a" stroke-width="1.5"/>`
   },
   {
     key: "cowboy",

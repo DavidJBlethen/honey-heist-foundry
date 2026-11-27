@@ -1,11 +1,19 @@
 <div class="hh-dossier">
-  <input class="hh-name" type="text" name="name" value="{{actor.name}}" spellcheck="false"
-         placeholder="{{localize 'HONEY.Placeholder.Name'}}" aria-label="{{localize 'HONEY.Field.Name'}}">
+  <div class="hh-titlebar">
+    <input class="hh-name" type="text" name="name" value="{{actor.name}}" spellcheck="false"{{#if locked}} readonly{{/if}}
+           placeholder="{{#unless locked}}{{localize 'HONEY.Placeholder.Name'}}{{/unless}}" aria-label="{{localize 'HONEY.Field.Name'}}">
+    {{#if editable}}
+    <button type="button" class="hh-lock{{#if locked}} is-locked{{/if}}" data-action="toggleLock"
+            aria-pressed="{{#if locked}}true{{else}}false{{/if}}" data-tooltip="{{lock.hint}}">
+      <i class="fa-solid {{#if locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i> {{lock.label}}
+    </button>
+    {{/if}}
+  </div>
 
   <div class="hh-profile">
     <figure class="hh-mugshot">
-      <button type="button" class="hh-mugshot__photo" data-action="editImage"
-              aria-label="{{localize 'HONEY.Field.Portrait'}}"{{#if editable}} data-tooltip="{{localize 'HONEY.Field.Portrait'}}"{{/if}}>
+      <button type="button" class="hh-mugshot__photo" data-action="editImage" aria-disabled="{{#if canEditIdentity}}false{{else}}true{{/if}}"
+              aria-label="{{localize 'HONEY.Field.Portrait'}}"{{#if canEditIdentity}} data-tooltip="{{localize 'HONEY.Field.Portrait'}}"{{/if}}>
         <img src="{{actor.img}}" alt="">
       </button>
       <figcaption class="hh-mugshot__board">{{caseNumber}}</figcaption>
@@ -20,7 +28,7 @@
       <label class="hh-field">
         <span class="hh-field__label">{{label}}</span>
         <span class="hh-field__value">
-          <input type="text" name="{{name}}" value="{{value}}" placeholder="{{placeholder}}">
+          <input type="text" name="{{name}}" value="{{value}}"{{#if @root.locked}} readonly{{else}} placeholder="{{placeholder}}"{{/if}}>
           {{#if roll}}
           <button type="button" class="hh-field__roll" data-action="rollField" data-field="{{key}}"
                   data-tooltip="{{roll.tooltip}}" aria-label="{{roll.tooltip}}"><i class="fa-solid fa-dice"></i></button>

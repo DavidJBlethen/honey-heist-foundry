@@ -21,9 +21,20 @@ class HoneyActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true },
     window: { resizable: true },
     actions: {
-      editImage: HoneyActorSheet.#onEditImage
+      editImage: HoneyActorSheet.#onEditImage,
+      toggleLock: HoneyActorSheet.#onToggleLock
     }
   };
+
+  /** A locked file keeps its name, profile and portrait safe from misclicks. Play stays open. */
+  get isLocked() {
+    return !!this.document.getFlag?.(SYSTEM_ID, "locked");
+  }
+
+  /** Can the name, profile and portrait be changed right now? */
+  get canEditIdentity() {
+    return this.isEditable && !this.isLocked;
+  }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -32,12 +43,23 @@ class HoneyActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor,
       system: actor.system,
       editable: this.isEditable,
+      locked: this.isLocked,
+      canEditIdentity: this.canEditIdentity,
+      lock: {
+        label: game.i18n.localize(this.isLocked ? "HONEY.Lock.Edit" : "HONEY.Lock.Lock"),
+        hint: game.i18n.localize(this.isLocked ? "HONEY.Lock.EditHint" : "HONEY.Lock.LockHint")
+      },
       caseNumber: `HH-${(actor.id ?? "0000").slice(-4).toUpperCase()}`
     });
   }
 
-  static async #onEditImage() {
+  static async #onToggleLock() {
     if (!this.isEditable) return;
+    return this.document.update({ [`flags.${SYSTEM_ID}.locked`]: !this.isLocked });
+  }
+
+  static async #onEditImage() {
+    if (!this.canEditIdentity) return;
     const { FilePicker } = foundry.applications.apps;
     const picker = new (FilePicker.implementation ?? FilePicker)({
       type: "image",
@@ -75,7 +97,7 @@ export class BearSheet extends HoneyActorSheet {
 
     // A field linked to a RollTable the user can see gets a die that rolls it.
     const rollFor = key => {
-      if (!this.isEditable || !ROLLABLE_FIELDS.includes(key)) return null;
+      if (!this.canEditIdentity || !ROLLABLE_FIELDS.includes(key)) return null;
       const table = tableFor(key);
       if (!table || table.visible === false) return null;
       return { tooltip: i18n.format("HONEY.TableRoll.Tooltip", { table: table.name }) };
@@ -108,7 +130,7 @@ export class BearSheet extends HoneyActorSheet {
     const maxed = bear >= STAT_MAX ? "bear" : criminal >= STAT_MAX ? "criminal" : null;
 
     // One button that rolls every linked field the user can see.
-    const allFields = this.isEditable ? linkedFields().filter(key => tableFor(key)?.visible !== false) : [];
+    const allFields = this.canEditIdentity ? linkedFields().filter(key => tableFor(key)?.visible !== false) : [];
     const rollAll = allFields.length > 1 ? {
       label: i18n.localize("HONEY.TableRoll.All"),
       tooltip: i18n.format("HONEY.TableRoll.AllTooltip", { fields: allFields.map(key => i18n.localize(FIELD_LABELS[key])).join(", ") })
@@ -116,7 +138,7 @@ export class BearSheet extends HoneyActorSheet {
 
     return Object.assign(context, {
       rollAll,
-      canDrawPortrait: this.isEditable && !isGeneratedPortrait(this.document.img),
+      canDrawPortrait: this.canEditIdentity && !isGeneratedPortrait(this.document.img),
       profileFields: [
         field("descriptor", "Descriptor"),
         field("bearType", "BearType"),
@@ -146,17 +168,17 @@ export class BearSheet extends HoneyActorSheet {
   }
 
   static async #onUsePortrait() {
-    if (!this.isEditable) return;
+    if (!this.canEditIdentity) return;
     return this.document.update(drawnPortraitChanges(this.document, this.document.system));
   }
 
   static async #onRollAllFields() {
-    if (!this.isEditable) return;
+    if (!this.canEditIdentity) return;
     return rollAllFields(this.document);
   }
 
   static async #onRollField(event, target) {
-    if (!this.isEditable) return;
+    if (!this.canEditIdentity) return;
     return rollField(this.document, target.dataset.field);
   }
 

@@ -142,11 +142,18 @@
         "Count": "Rolls",
         "Reset": "Use imported tables",
         "Saved": "Heist tables saved."
-      }
+      },
+      "Stamp": "Case file"
     },
     "Portrait": {
       "Use": "Use drawn portrait",
       "UseHint": "Draw this bear from its type, descriptor, role and hat, and keep it in step with them."
+    },
+    "Lock": {
+      "Lock": "Lock in",
+      "LockHint": "Lock the name, profile and portrait so a stray click can't change them. Rolls and notes stay open.",
+      "Edit": "Edit",
+      "EditHint": "Unlock the name, profile and portrait to change them."
     }
   }
 }
