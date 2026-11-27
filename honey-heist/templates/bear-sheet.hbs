@@ -9,6 +9,10 @@
         <img src="{{actor.img}}" alt="">
       </button>
       <figcaption class="hh-mugshot__board">{{caseNumber}}</figcaption>
+      {{#if canDrawPortrait}}
+      <button type="button" class="hh-mugshot__redraw" data-action="usePortrait"
+              data-tooltip="{{localize 'HONEY.Portrait.UseHint'}}">{{localize "HONEY.Portrait.Use"}}</button>
+      {{/if}}
     </figure>
 
     <div class="hh-fields">

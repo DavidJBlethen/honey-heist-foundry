@@ -140,6 +140,10 @@
         "Reset": "Use imported tables",
         "Saved": "Heist tables saved."
       }
+    },
+    "Portrait": {
+      "Use": "Use drawn portrait",
+      "UseHint": "Draw this bear from its type, descriptor, role and hat, and keep it in step with them."
     }
   }
 }

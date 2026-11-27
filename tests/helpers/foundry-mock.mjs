@@ -240,6 +240,12 @@ export function installFoundry() {
     dice: { Roll: MockRoll },
     utils: {
       getProperty: (obj, key) => key.split(".").reduce((o, k) => o?.[k], obj),
+      setProperty: (obj, key, value) => {
+        const parts = key.split(".");
+        const last = parts.pop();
+        parts.reduce((o, k) => (o[k] ??= {}), obj)[last] = value;
+        return true;
+      },
       getRoute: path => `/${path.replace(/^\//, "")}`,
       escapeHTML: text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
         .replaceAll("\"", "&quot;").replaceAll("'", "&#x27;")
@@ -333,7 +339,10 @@ export function makeBear({ name = "", stats = [3, 3], system = {}, ...extra } = 
     name,
     type: "bear",
     img: "systems/honey-heist/assets/bear.svg",
+    flags: {},
+    prototypeToken: { texture: { src: "systems/honey-heist/assets/bear.svg" } },
     updates: [],
+    getFlag(scope, key) { return this.flags?.[scope]?.[key]; },
     system: {
       descriptor: "", bearType: "", skill: "", role: "", hat: "", stuff: "", notes: "",
       bear: { value: stats[0], max: 6 },
@@ -345,7 +354,7 @@ export function makeBear({ name = "", stats = [3, 3], system = {}, ...extra } = 
       for (const [key, value] of Object.entries(changes)) {
         const parts = key.split(".");
         const last = parts.pop();
-        parts.reduce((o, k) => o[k], this)[last] = value;
+        parts.reduce((o, k) => (o[k] ??= {}), this)[last] = value;
       }
       return this;
     },

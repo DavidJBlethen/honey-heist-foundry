@@ -575,3 +575,27 @@
 }
 
 .hh-heist .hh-heist__count input { width: 52px; }
+
+/* ---------- "Use drawn portrait" under the mugshot ---------- */
+
+.honey-heist.sheet .hh-mugshot__redraw {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 4px 8px;
+  color: var(--hh-ink-soft);
+  font: 400 12px/1.2 var(--hh-type);
+  text-align: center;
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-mugshot__redraw:hover { color: var(--hh-ink); }
+
+.honey-heist.sheet .hh-mugshot__redraw:focus-visible {
+  outline: 2px solid var(--hh-ink);
+  outline-offset: -2px;
+}

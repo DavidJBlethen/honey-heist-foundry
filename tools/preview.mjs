@@ -14,9 +14,12 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const { sheets, dice } = await loadSystem();
 const { BearSheet, NpcSheet } = sheets;
+const portrait = await import(pathToFileURL(path.join(SYSTEM_DIR, "module/portrait.mjs")).href);
+const drawn = bearType => portrait.portraitData(portrait.portraitKeys({ bearType }));
 
 const sample = makeBear({
   name: "Bartholomew Bruin",
+  img: drawn("Sloth bear"),
   stats: [5, 1],
   system: {
     descriptor: "Jittery", bearType: "Sloth bear", skill: "Opening any jar, instantly",
@@ -25,7 +28,7 @@ const sample = makeBear({
     notes: "Owes the badger a favor.\nAllergic to bees, somehow."
   }
 });
-const maxed = makeBear({ name: "Mabel", stats: [6, 0], system: { bearType: "Spectacled bear", role: "Getaway driver" } });
+const maxed = makeBear({ name: "Mabel", img: drawn("Spectacled bear"), stats: [6, 0], system: { bearType: "Spectacled bear", role: "Getaway driver" } });
 
 const renderSheet = async (Sheet, actor) =>
   renderTemplate(Sheet.PARTS.dossier.template, await new Sheet({ document: actor })._prepareContext({}));
@@ -113,6 +116,8 @@ const shots = {
   "npc": windowFor(await renderSheet(NpcSheet, makeNpc({ notes: "Night guard. Loves crosswords. Hates loud noises." })),
     "npc-sheet", 560, "Officer Dale Pembrook", "fa-user-secret"),
   "chat": `<ol id="chat-log">${chatEntry(sample.name, bearCard)}${chatEntry(sample.name, criminalCard)}${chatEntry(maxed.name, maxedCard)}</ol>`,
+  "portraits": `<div class="hh-portraits" style="display:grid;grid-template-columns:repeat(5,120px);gap:10px;padding:14px;background:#ecd5a3;font:12px sans-serif;color:#36230f;text-align:center">${
+    portrait.BEARS.map(b => `<figure style="margin:0"><img src="${portrait.portraitData({ bear: b.key })}" style="width:110px"><figcaption>${b.key}</figcaption></figure>`).join("")}</div>`,
   "heist": `<form class="application hh-import hh-heist themed theme-dark" style="width:560px">
     <header class="window-header"><i class="fa-solid fa-paw"></i><h1>${i18n.localize("HONEY.Heist.Title")}</h1></header>
     <section class="window-content">${heistHtml}</section></form>`,
@@ -142,7 +147,7 @@ for (const [name, body] of Object.entries(shots)) {
   fs.writeFileSync(file, page(body));
   await tab.goto(pathToFileURL(file).href);
   await tab.evaluate(() => document.fonts.ready);
-  await tab.locator(name === "chat" ? "#chat-log" : ".application").screenshot({ path: path.join(OUT, `${name}.png`) });
+  await tab.locator(name === "chat" ? "#chat-log" : name === "portraits" ? ".hh-portraits" : ".application").screenshot({ path: path.join(OUT, `${name}.png`) });
   console.log(`preview/${name}.png`);
 }
 await browser.close();

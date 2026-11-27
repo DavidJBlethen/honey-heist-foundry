@@ -6,6 +6,7 @@ import { FieldTablesApp } from "./module/field-tables-app.mjs";
 import { SETTING as FIELD_TABLES, fieldTables, rollField } from "./module/tables.mjs";
 import { SETTING as HEIST_TABLES } from "./module/heist.mjs";
 import { HeistTablesApp, openHeistBuilder } from "./module/heist-app.mjs";
+import { newBearPortrait, onPreUpdate as portraitPreUpdate, syncPlacedTokens } from "./module/portrait-sync.mjs";
 
 /** Redraw open bear sheets, e.g. when roll tables are linked or unlinked. */
 function rerenderBearSheets() {
@@ -14,7 +15,6 @@ function rerenderBearSheets() {
   }
 }
 
-const DEFAULT_BEAR_ART = `systems/${SYSTEM_ID}/assets/bear.svg`;
 
 Hooks.once("init", () => {
   CONFIG.Actor.dataModels.bear = BearData;
@@ -131,7 +131,7 @@ for (const hook of ["updateRollTable", "deleteRollTable"]) {
   });
 }
 
-// New bears start with the bundled portrait and a linked, friendly token.
+// New bears start with a drawn portrait (see portrait.mjs) and a linked, friendly token.
 Hooks.on("preCreateActor", (actor, data) => {
   if (actor.type !== "bear") return;
   const has = path => foundry.utils.getProperty(data, path) !== undefined;
@@ -140,16 +140,17 @@ Hooks.on("preCreateActor", (actor, data) => {
   if (!has("prototypeToken.disposition")) {
     updates["prototypeToken.disposition"] = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
   }
-  if (!data.img) {
-    updates.img = DEFAULT_BEAR_ART;
-    if (!has("prototypeToken.texture.src")) updates["prototypeToken.texture.src"] = DEFAULT_BEAR_ART;
-  }
+  Object.assign(updates, newBearPortrait(data));
   actor.updateSource(updates);
 });
+
+// Drawn portraits follow Type of bear, Descriptor, Role and Hat; picking your own image stops that.
+Hooks.on("preUpdateActor", (actor, changes) => portraitPreUpdate(actor, changes));
 
 // When Bear or Criminal reaches 6, whoever made the change posts a card about it.
 Hooks.on("updateActor", (actor, changes, options, userId) => {
   if (userId !== game.user.id || actor.type !== "bear") return;
+  syncPlacedTokens(actor, changes);
   for (const stat of STATS) {
     if (foundry.utils.getProperty(changes, `system.${stat}.value`) === STAT_MAX) {
       announceMaxed(actor, stat);

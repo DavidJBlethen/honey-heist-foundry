@@ -1,5 +1,7 @@
 import { STATS, STAT_MAX, SYSTEM_ID, rollStat, shiftStat, statLabel } from "./dice.mjs";
 import { ROLLABLE_FIELDS, rollField, tableFor } from "./tables.mjs";
+import { isGeneratedPortrait } from "./portrait.mjs";
+import { drawnPortraitChanges } from "./portrait-sync.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -54,6 +56,7 @@ export class BearSheet extends HoneyActorSheet {
     actions: {
       roll: BearSheet.#onRoll,
       rollField: BearSheet.#onRollField,
+      usePortrait: BearSheet.#onUsePortrait,
       shift: BearSheet.#onShift
     }
   };
@@ -104,6 +107,7 @@ export class BearSheet extends HoneyActorSheet {
     const maxed = bear >= STAT_MAX ? "bear" : criminal >= STAT_MAX ? "criminal" : null;
 
     return Object.assign(context, {
+      canDrawPortrait: this.isEditable && !isGeneratedPortrait(this.document.img),
       profileFields: [
         field("descriptor", "Descriptor"),
         field("bearType", "BearType"),
@@ -130,6 +134,11 @@ export class BearSheet extends HoneyActorSheet {
   static async #onRoll(event, target) {
     if (!this.isEditable) return;
     return rollStat(this.document, target.dataset.stat, Number(target.dataset.count));
+  }
+
+  static async #onUsePortrait() {
+    if (!this.isEditable) return;
+    return this.document.update(drawnPortraitChanges(this.document, this.document.system));
   }
 
   static async #onRollField(event, target) {

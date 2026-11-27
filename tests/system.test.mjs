@@ -124,7 +124,7 @@ describe("data model", () => {
 
 describe("bear sheet", () => {
   it("has roll, shift and portrait actions", () => {
-    assert.deepEqual(Object.keys(actions).sort(), ["editImage", "roll", "rollField", "shift"]);
+    assert.deepEqual(Object.keys(actions).sort(), ["editImage", "roll", "rollField", "shift", "usePortrait"]);
   });
 
   it("renders a fresh bear at 3/3", async () => {
@@ -272,14 +272,16 @@ describe("moving points", () => {
 describe("hooks", () => {
   const created = type => ({ type, sourceUpdates: null, updateSource(u) { this.sourceUpdates = u; } });
 
-  it("gives new bears the default art and a linked, friendly token", () => {
+  it("gives new bears a drawn portrait and a linked, friendly token", () => {
     const actor = created("bear");
-    state.hooks.on.preCreateActor[0](actor, { name: "New bear", type: "bear" });
-    assert.deepEqual(actor.sourceUpdates, {
+    state.hooks.on.preCreateActor[0](actor, { name: "New bear", type: "bear", system: { bearType: "Polar" } });
+    const { img, ...rest } = actor.sourceUpdates;
+    assert.ok(img.startsWith("data:image/svg+xml;base64,"));
+    assert.deepEqual(rest, {
       "prototypeToken.actorLink": true,
       "prototypeToken.disposition": 1,
-      img: "systems/honey-heist/assets/bear.svg",
-      "prototypeToken.texture.src": "systems/honey-heist/assets/bear.svg"
+      "flags.honey-heist.portrait": { auto: true, key: "polar" },
+      "prototypeToken.texture.src": img
     });
   });
 

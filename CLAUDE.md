@@ -13,6 +13,8 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   - `module/dice.mjs`: `rollStat`, `shiftStat`, `announceMaxed`
   - `module/tables.mjs`: which RollTable each sheet field rolls on (`rollField`, `guessFieldTables`);
     `module/field-tables-app.mjs` is the GM dialog for those links
+  - `module/portrait.mjs` draws portraits from layers as SVG; `module/portrait-sync.mjs` keeps a bear's
+    portrait in step with its sheet
   - `module/heist.mjs` (rolling and writing a heist plan) and `module/heist-app.mjs` (the planner
     and its "Heist tables" dialog)
   - `module/pdf/`: the rules-PDF importer. `extract.mjs` rebuilds positioned text from pdf.js operator
@@ -54,8 +56,14 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   never move automatically; the table decides when.
 - When either stat reaches 6, the sheet shows a stamp. The user who made the change posts one chat
   card (`updateActor` hook).
-- New bears get `assets/bear.svg` and a linked, friendly token (`preCreateActor` hook). Art or token
+- New bears get a drawn portrait and a linked, friendly token (`preCreateActor` hook). Art or token
   settings that arrive with the data are kept.
+- Drawn portraits: `portrait.mjs` stacks layers picked by ordinary words in the sheet fields (so far
+  the bear, from Type of bear) into an SVG stored on the actor as `data:image/svg+xml;base64` (v14's
+  FilePathField accepts base64 image data), so there's no file per combination. While a bear uses a
+  drawn portrait (`flags.honey-heist.portrait.auto`, or the old `assets/bear.svg`), `preUpdateActor`
+  redraws it and its stock-art tokens when those fields change. Setting any other image turns that off;
+  "Use drawn portrait" on the sheet turns it back on. Art stays original and generic.
 - Macro API: `game.honeyHeist.rollStat(actor, stat, count)`, `game.honeyHeist.shiftStat(actor, from, to)`,
   `game.honeyHeist.rollField(actor, field)`, `game.honeyHeist.openPdfImport()`,
   `game.honeyHeist.importPdf(file)`.
@@ -141,6 +149,7 @@ Not checked in a real Foundry. Read the console (F12) for errors and deprecation
 - a player (not GM) rolling field dice on a linked table
 - NPC sheets
 - the heist planner and its Journal sidebar button
+- drawn portraits as token art on the canvas (sheet and chat use plain `<img>`)
 
 ## Releasing
 
