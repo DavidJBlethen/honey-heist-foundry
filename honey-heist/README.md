@@ -8,10 +8,17 @@ Built for Foundry v14 (also runs on v13).
 
 ## Install
 
-1. Unzip so that `Data/systems/honey-heist/system.json` exists in your Foundry user data folder.
-2. Restart Foundry, then create a world using the Honey Heist system.
+In Foundry's setup screen, go to **Game Systems**, click **Install System**, paste this into
+**Manifest URL** at the bottom, and click **Install**:
 
-To update, replace the whole `honey-heist` folder. Worlds keep their bears.
+    https://github.com/DavidJBlethen/honey-heist-foundry/releases/latest/download/system.json
+
+Then create a world using the Honey Heist system. Foundry will offer updates as new versions come out.
+Worlds keep their bears.
+
+To install by hand instead, download `honey-heist.zip` from the
+[releases page](https://github.com/DavidJBlethen/honey-heist-foundry/releases) and unzip it so that
+`Data/systems/honey-heist/system.json` exists in your Foundry user data folder.
 
 ## Play
 

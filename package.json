@@ -3,6 +3,8 @@
   "version": "1.2.0",
   "private": true,
   "description": "Development repo for an unofficial Foundry VTT system for Honey Heist",
+  "repository": "github:DavidJBlethen/honey-heist-foundry",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=20"
