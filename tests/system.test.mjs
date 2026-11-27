@@ -280,7 +280,7 @@ describe("hooks", () => {
     assert.deepEqual(rest, {
       "prototypeToken.actorLink": true,
       "prototypeToken.disposition": 1,
-      "flags.honey-heist.portrait": { auto: true, key: "polar" },
+      "flags.honey-heist.portrait": { auto: true, key: "polar|neutral|none|none" },
       "prototypeToken.texture.src": img
     });
   });

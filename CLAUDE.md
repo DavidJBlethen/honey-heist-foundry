@@ -58,8 +58,9 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   card (`updateActor` hook).
 - New bears get a drawn portrait and a linked, friendly token (`preCreateActor` hook). Art or token
   settings that arrive with the data are kept.
-- Drawn portraits: `portrait.mjs` stacks layers picked by ordinary words in the sheet fields (so far
-  the bear, from Type of bear) into an SVG stored on the actor as `data:image/svg+xml;base64` (v14's
+- Drawn portraits: `portrait.mjs` stacks four layers picked by ordinary words in the sheet fields
+  (bear from Type of bear, face from Descriptor, prop from Role, hat from Hat; unmatched text gets the
+  plain brown bear, a neutral face, no prop, no hat) into an SVG stored on the actor as `data:image/svg+xml;base64` (v14's
   FilePathField accepts base64 image data), so there's no file per combination. While a bear uses a
   drawn portrait (`flags.honey-heist.portrait.auto`, or the old `assets/bear.svg`), `preUpdateActor`
   redraws it and its stock-art tokens when those fields change. Setting any other image turns that off;

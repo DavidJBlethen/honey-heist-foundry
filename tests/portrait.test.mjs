@@ -46,7 +46,62 @@ describe("choosing the bear", () => {
   });
 });
 
+describe("choosing the face, prop and hat", () => {
+  const keys = system => portrait.portraitKeys(system);
+
+  it("reads Descriptor, Role and Hat", () => {
+    assert.deepEqual(keys({ bearType: "Panda", descriptor: "Washed-Up", role: "Brains", hat: "Fez" }),
+      { bear: "panda", face: "washedup", prop: "brains", hat: "fez" });
+    assert.equal(keys({ descriptor: "Rookie" }).face, "rookie");
+    assert.equal(keys({ descriptor: "Unhinged" }).face, "unhinged");
+    assert.equal(keys({ descriptor: "Incompetent" }).face, "incompetent");
+    assert.equal(keys({ descriptor: "Jittery" }).face, "nervous");
+    assert.equal(keys({ role: "Getaway driver" }).prop, "driver");
+    assert.equal(keys({ role: "Cat burglar" }).prop, "thief");
+    assert.equal(keys({ role: "Muscle" }).prop, "muscle");
+    assert.equal(keys({ role: "Face" }).prop, "face");
+    assert.equal(keys({ role: "Hacker" }).prop, "hacker");
+    assert.equal(keys({ hat: "A very small top hat" }).hat, "top");
+    assert.equal(keys({ hat: "Flat-Cap" }).hat, "flatcap");
+    assert.equal(keys({ hat: "baseball cap" }).hat, "baseball");
+    assert.equal(keys({ hat: "Trilby" }).hat, "fedora");
+    assert.equal(keys({ hat: "Cowboy" }).hat, "cowboy");
+  });
+
+  it("falls back to a plain face, no prop and no hat", () => {
+    assert.deepEqual(keys({ descriptor: "Mysterious", role: "Inside man", hat: "Roll Twice" }),
+      { bear: "brown", face: "neutral", prop: "none", hat: "none" });
+  });
+
+  it("keys every combination by all four layers", () => {
+    assert.equal(portrait.portraitKey({ bear: "sun", face: "slick", prop: "face", hat: "crown" }), "sun|slick|face|crown");
+    assert.equal(portrait.portraitKey({ bear: "sun" }), "sun|neutral|none|none");
+  });
+});
+
 describe("drawing", () => {
+  it("draws every face, prop and hat on every bear as a complete image", () => {
+    const seen = new Set();
+    for (const bear of portrait.BEARS) {
+      for (const [layer, list] of [["face", portrait.FACES], ["prop", portrait.PROPS], ["hat", portrait.HATS]]) {
+        for (const item of list) {
+          const svg = portrait.portraitSvg({ bear: bear.key, [layer]: item.key });
+          assert.ok(svg.endsWith("</svg>"));
+          assert.doesNotMatch(svg, /undefined|null|NaN|INK/, `${bear.key} ${layer} ${item.key}`);
+          assert.equal((svg.match(/</g) ?? []).length, (svg.match(/>/g) ?? []).length);
+          seen.add(svg);
+        }
+      }
+    }
+    const perBear = portrait.FACES.length + portrait.PROPS.length + portrait.HATS.length - 2;
+    assert.equal(seen.size, portrait.BEARS.length * perBear, "each layer changes the picture");
+  });
+
+  it("keeps a fully dressed portrait small", () => {
+    const img = portrait.portraitData({ bear: "honeybadger", face: "unhinged", prop: "hacker", hat: "crown" });
+    assert.ok(img.length < 16000, String(img.length));
+  });
+
   it("draws every bear as a distinct, complete image", () => {
     const images = portrait.BEARS.map(b => portrait.portraitData({ bear: b.key }));
     assert.equal(new Set(images).size, portrait.BEARS.length);
@@ -56,7 +111,7 @@ describe("drawing", () => {
       assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*viewBox="0 0 256 256">/);
       assert.ok(svg.endsWith("</svg>"));
       assert.doesNotMatch(svg, /undefined|null|NaN/);
-      assert.ok(img.length < 8000, `small enough to store on an actor (${img.length})`);
+      assert.ok(img.length < 16000, `small enough to store on an actor (${img.length})`);
     }
   });
 
@@ -68,13 +123,21 @@ describe("drawing", () => {
 });
 
 describe("keeping portraits in step", () => {
+  it("redraws when Descriptor, Role or Hat change too", () => {
+    const bear = drawnBear("Polar");
+    const changes = { system: { descriptor: "Slick", hat: "Fez" } };
+    preUpdate(bear, changes);
+    assert.equal(changes.img, portrait.portraitData({ bear: "polar", face: "slick", prop: "none", hat: "fez" }));
+    assert.equal(changes.flags["honey-heist"].portrait.key, "polar|slick|none|fez");
+  });
+
   it("redraws the portrait and token when Type of bear changes", () => {
     const bear = drawnBear("Brown");
     const changes = { system: { bearType: "Polar" } };
     preUpdate(bear, changes);
     assert.equal(changes.img, portrait.portraitData({ bear: "polar" }));
     assert.equal(changes.prototypeToken.texture.src, changes.img);
-    assert.deepEqual(changes.flags["honey-heist"].portrait, { auto: true, key: "polar" });
+    assert.deepEqual(changes.flags["honey-heist"].portrait, { auto: true, key: "polar|neutral|none|none" });
   });
 
   it("brings bears with the old stock art along on their next change", () => {
@@ -152,7 +215,7 @@ describe("the sheet", () => {
     await actions.usePortrait.call(new BearSheet({ document: bear }), {}, {});
     assert.equal(bear.img, portrait.portraitData({ bear: "panda" }));
     assert.equal(bear.prototypeToken.texture.src, bear.img);
-    assert.deepEqual(bear.flags["honey-heist"].portrait, { auto: true, key: "panda" });
+    assert.deepEqual(bear.flags["honey-heist"].portrait, { auto: true, key: "panda|neutral|none|none" });
   });
 
   it("does nothing for players who can't edit the bear", async () => {
