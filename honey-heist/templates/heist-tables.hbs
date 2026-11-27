@@ -1,0 +1,22 @@
+<div class="hh-import__body">
+  <p class="hh-import__hint">{{localize "HONEY.Heist.Tables.Hint"}}</p>
+  {{#if hasTables}}
+  <ul class="hh-heist__picker">
+    {{#each tables}}
+    <li class="hh-heist__pick" data-table="{{id}}">
+      <label><input type="checkbox"{{#if checked}} checked{{/if}}> {{name}}</label>
+      <label class="hh-heist__count">
+        <span>{{localize "HONEY.Heist.Tables.Count"}}</span>
+        <input type="number" min="1" max="4" step="1" value="{{count}}">
+      </label>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="hh-import__note">{{localize "HONEY.TableRoll.Config.Empty"}}</p>
+  {{/if}}
+  <footer class="hh-import__actions hh-heist__actions">
+    <button type="button" data-action="reset"><i class="fa-solid fa-rotate-left"></i> {{localize "HONEY.Heist.Tables.Reset"}}</button>
+    <button type="button" data-action="save"><i class="fa-solid fa-floppy-disk"></i> {{localize "HONEY.TableRoll.Config.Save"}}</button>
+  </footer>
+</div>

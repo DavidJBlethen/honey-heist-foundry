@@ -99,7 +99,7 @@ export async function rollField(actor, field) {
   return changes;
 }
 
-function resultText(result) {
+export function resultText(result) {
   const name = result.name?.trim();
   if (name) return name;
   return (result.description ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();

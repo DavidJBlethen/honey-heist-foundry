@@ -101,7 +101,7 @@ async function upsertTable(table, index, folder) {
     formula: table.formula,
     description: table.description ? `<p>${escape(table.description)}</p>` : "",
     folder: folder.id,
-    flags: flags({ key: table.key })
+    flags: flags({ key: table.key, heading: table.name ?? null, part: table.part ?? null })
   };
   const results = table.results.map((text, i) => ({ type: "text", name: text, range: [i + 1, i + 1], weight: 1 }));
   const existing = game.tables.find(t => importFlag(t)?.key === table.key);

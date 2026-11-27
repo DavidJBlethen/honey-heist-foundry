@@ -39,6 +39,21 @@ for (const field of ["descriptor", "bearType", "role", "hat"]) {
 }
 await setFieldTables(links);
 
+// Made-up setup tables for the heist planner shot.
+const setup = async (name, key, results, extra = {}) => MockRollTable.create({
+  name, ownership: { default: 0 }, description: extra.description ?? "",
+  flags: { "honey-heist": { import: { key, heading: extra.heading ?? null, part: extra.part ?? null } } },
+  results: results.map((text, i) => ({ type: "text", name: text, range: [i + 1, i + 1] }))
+});
+await setup("Who runs it", "boss", ["A nervous raccoon", "Twin otters", "The mayor's cat"]);
+await setup("Venue (1)", "venue-1", ["Damp", "Glittering", "Haunted"], { heading: "Venue", part: 1 });
+await setup("Venue (2)", "venue-2", ["Roller rink", "Ferry", "Garden centre"], { heading: "Venue", part: 2 });
+await setup("Security", "security", ["Motion sensors", "Two very alert geese", "A locked jar"], { description: "<p>roll twice</p>" });
+const { HeistBuilderApp } = await import(pathToFileURL(path.join(SYSTEM_DIR, "module/heist-app.mjs")).href);
+
+state.rollQueue.push(1, 2, 0, 0, 1);
+const heistHtml = await renderTemplate(HeistBuilderApp.PARTS.form.template, await new HeistBuilderApp()._prepareContext({}));
+
 queueDice(6, 2, 6);
 await dice.rollStat(sample, "bear", 3);
 queueDice(4, 3);
@@ -98,6 +113,9 @@ const shots = {
   "npc": windowFor(await renderSheet(NpcSheet, makeNpc({ notes: "Night guard. Loves crosswords. Hates loud noises." })),
     "npc-sheet", 560, "Officer Dale Pembrook", "fa-user-secret"),
   "chat": `<ol id="chat-log">${chatEntry(sample.name, bearCard)}${chatEntry(sample.name, criminalCard)}${chatEntry(maxed.name, maxedCard)}</ol>`,
+  "heist": `<form class="application hh-import hh-heist themed theme-dark" style="width:560px">
+    <header class="window-header"><i class="fa-solid fa-paw"></i><h1>${i18n.localize("HONEY.Heist.Title")}</h1></header>
+    <section class="window-content">${heistHtml}</section></form>`,
   "pdf-import": `<form class="application hh-import themed theme-dark" style="width:460px">
     <header class="window-header"><i class="fa-solid fa-file-pdf"></i><h1>${i18n.localize("HONEY.Import.Title")}</h1></header>
     <section class="window-content">${await renderTemplate("systems/honey-heist/templates/pdf-import.hbs", { busy: false })}</section></form>`

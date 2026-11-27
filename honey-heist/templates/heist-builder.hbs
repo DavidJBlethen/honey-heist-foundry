@@ -1,0 +1,35 @@
+<div class="hh-import__body">
+  <label class="hh-import__file">
+    <span>{{localize "HONEY.Heist.Name"}}</span>
+    <input type="text" name="heistName" value="{{name}}">
+  </label>
+  {{#if hasRows}}
+  <ol class="hh-heist__rows">
+    {{#each rows}}
+    <li class="hh-heist__row">
+      <span class="hh-heist__table">{{tableName}}</span>
+      {{#each slots}}
+      <span class="hh-heist__slot">
+        <select data-row="{{../index}}" data-slot="{{index}}" aria-label="{{../tableName}}">
+          {{#unless picked}}<option value="" selected>—</option>{{/unless}}
+          {{#each options}}
+          <option value="{{id}}"{{#if selected}} selected{{/if}}>{{text}}</option>
+          {{/each}}
+        </select>
+        <button type="button" class="hh-heist__reroll" data-action="reroll" data-row="{{../index}}" data-slot="{{index}}"
+                data-tooltip="{{../rerollLabel}}" aria-label="{{../rerollLabel}}"><i class="fa-solid fa-dice"></i></button>
+      </span>
+      {{/each}}
+    </li>
+    {{/each}}
+  </ol>
+  {{else}}
+  <p class="hh-import__note">{{localize "HONEY.Heist.Empty"}}</p>
+  {{/if}}
+  <footer class="hh-import__actions hh-heist__actions">
+    <button type="button" data-action="configure"><i class="fa-solid fa-list-check"></i> {{localize "HONEY.Heist.Configure"}}</button>
+    <button type="button" data-action="rerollAll"><i class="fa-solid fa-dice"></i> {{reroll}}</button>
+    <button type="button" class="{{#unless hasRows}}is-disabled{{/unless}}" data-action="create"
+            aria-disabled="{{#if hasRows}}false{{else}}true{{/if}}"><i class="fa-solid fa-book-open"></i> {{localize "HONEY.Heist.Create"}}</button>
+  </footer>
+</div>

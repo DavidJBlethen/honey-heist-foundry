@@ -116,6 +116,30 @@
         "Empty": "This world has no roll tables yet. Import your rules PDF, or make your own.",
         "Save": "Save"
       }
+    },
+    "Heist": {
+      "Button": "Plan a heist",
+      "Title": "Plan a heist",
+      "Name": "Journal name",
+      "DefaultName": "The heist",
+      "Reroll": "Reroll all",
+      "RerollOne": "Reroll {table}",
+      "Configure": "Tables",
+      "Create": "Create journal",
+      "Created": "Wrote the plan to {name}.",
+      "Empty": "No setup tables yet. Import your rules PDF, or choose tables under Tables.",
+      "Menu": {
+        "Name": "Heist tables",
+        "Label": "Choose heist tables",
+        "Hint": "The roll tables the heist planner rolls, and how many times each."
+      },
+      "Tables": {
+        "Title": "Heist tables",
+        "Hint": "Tick the tables the heist planner rolls, and how many results to take from each. Until you save, it uses every imported table that isn't behind a bear sheet field.",
+        "Count": "Rolls",
+        "Reset": "Use imported tables",
+        "Saved": "Heist tables saved."
+      }
     }
   }
 }

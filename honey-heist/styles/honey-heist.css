@@ -523,3 +523,55 @@
   outline: 2px solid var(--hh-honey);
   outline-offset: 1px;
 }
+
+/* ---------- Heist planner ---------- */
+
+.hh-heist .hh-heist__rows,
+.hh-heist .hh-heist__picker {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hh-heist .hh-heist__row {
+  display: grid;
+  gap: 4px;
+}
+
+.hh-heist .hh-heist__table {
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.8;
+}
+
+.hh-heist .hh-heist__slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hh-heist .hh-heist__slot select { flex: 1 1 auto; min-width: 0; }
+
+.hh-heist .hh-heist__reroll {
+  flex: none;
+  width: 32px;
+}
+
+.hh-heist .hh-heist__actions { gap: 8px; }
+
+.hh-heist .hh-heist__pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hh-heist .hh-heist__count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.hh-heist .hh-heist__count input { width: 52px; }

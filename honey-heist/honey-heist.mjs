@@ -4,6 +4,8 @@ import { STATS, STAT_MAX, SYSTEM_ID, announceMaxed, rollStat, shiftStat } from "
 import { PdfImportApp, importPdf } from "./module/pdf/importer.mjs";
 import { FieldTablesApp } from "./module/field-tables-app.mjs";
 import { SETTING as FIELD_TABLES, fieldTables, rollField } from "./module/tables.mjs";
+import { SETTING as HEIST_TABLES } from "./module/heist.mjs";
+import { HeistTablesApp, openHeistBuilder } from "./module/heist-app.mjs";
 
 /** Redraw open bear sheets, e.g. when roll tables are linked or unlinked. */
 function rerenderBearSheets() {
@@ -63,6 +65,22 @@ Hooks.once("init", () => {
     restricted: true
   });
 
+  game.settings.register(SYSTEM_ID, HEIST_TABLES, {
+    scope: "world",
+    config: false,
+    type: Array,
+    default: []
+  });
+
+  game.settings.registerMenu(SYSTEM_ID, "heistTables", {
+    name: "HONEY.Heist.Menu.Name",
+    label: "HONEY.Heist.Menu.Label",
+    hint: "HONEY.Heist.Menu.Hint",
+    icon: "fa-solid fa-list-check",
+    type: HeistTablesApp,
+    restricted: true
+  });
+
   game.settings.registerMenu(SYSTEM_ID, "importPdf", {
     name: "HONEY.Import.Menu.Name",
     label: "HONEY.Import.Menu.Label",
@@ -77,9 +95,33 @@ Hooks.once("init", () => {
     rollStat,
     shiftStat,
     rollField,
+    planHeist: openHeistBuilder,
     importPdf,
     openPdfImport: () => new PdfImportApp().render({ force: true })
   };
+});
+
+// GMs get a "Plan a heist" button across the top of the Journal sidebar.
+Hooks.on("renderJournalDirectory", (app, html) => {
+  if (!game.user.isGM) return;
+  const root = typeof html?.querySelector === "function" ? html : html?.[0];
+  const header = root?.querySelector(".directory-header");
+  if (!header || header.querySelector(".hh-plan-heist")) return;
+  const row = document.createElement("div");
+  row.className = "header-actions action-buttons flexrow hh-plan-heist";
+  const button = document.createElement("button");
+  button.type = "button";
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-paw";
+  icon.inert = true;
+  const label = document.createElement("span");
+  label.textContent = game.i18n.localize("HONEY.Heist.Button");
+  button.append(icon, label);
+  button.addEventListener("click", () => openHeistBuilder());
+  row.append(button);
+  const actions = header.querySelector(".header-actions");
+  if (actions) actions.after(row);
+  else header.prepend(row);
 });
 
 // A linked table that's renamed, re-permissioned or deleted changes the sheet's roll buttons.

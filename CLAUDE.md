@@ -13,6 +13,8 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   - `module/dice.mjs`: `rollStat`, `shiftStat`, `announceMaxed`
   - `module/tables.mjs`: which RollTable each sheet field rolls on (`rollField`, `guessFieldTables`);
     `module/field-tables-app.mjs` is the GM dialog for those links
+  - `module/heist.mjs` (rolling and writing a heist plan) and `module/heist-app.mjs` (the planner
+    and its "Heist tables" dialog)
   - `module/pdf/`: the rules-PDF importer. `extract.mjs` rebuilds positioned text from pdf.js operator
     lists (getTextContent loses word breaks in letter-spaced text), `parse.mjs` turns it into headings,
     paragraphs and numbered tables from layout alone, `importer.mjs` makes the RollTables, journal,
@@ -62,6 +64,12 @@ user's own table. The user runs **Foundry VTT v14**. The manifest declares minim
   (posted to chat with the user's roll visibility) and writes the result into the field; for Type of
   bear a trailing "(...)" goes into Bear skill. Linking a table raises its default ownership to
   Observer so players can roll from their sheets. An import links unset fields by table name.
+- Heist planner (GM, "Plan a heist" at the top of the Journal sidebar, or `game.honeyHeist.planHeist()`):
+  rolls the setup tables privately with `RollTable#roll` (nothing posted, nothing marked drawn), lets
+  the GM reroll or pick each line, and writes a GM-only journal entry. The tables are a world setting
+  (`honey-heist.heistTables`, "Heist tables" menu); until it's saved they're every imported table not
+  behind a sheet field, two rolls if the table's description says "roll twice". Tables that are parts
+  of one heading (import flag `heading`/`part`, or a "Name (2)" name) read as one line in the journal.
 - Rules PDF import (GM, from Configure Settings > Honey Heist): reads the GM's own PDF in the browser
   with the pdf.js Foundry serves at `scripts/pdfjs/` (always `isEvalSupported: false`). Numbered lists
   become RollTables (die from the entry count), the rest a journal with one page per PDF page and the
@@ -132,6 +140,7 @@ Not checked in a real Foundry. Read the console (F12) for errors and deprecation
 - the chat card when a stat reaches 6
 - a player (not GM) rolling field dice on a linked table
 - NPC sheets
+- the heist planner and its Journal sidebar button
 
 ## Releasing
 

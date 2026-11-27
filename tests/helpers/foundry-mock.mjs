@@ -72,7 +72,9 @@ export const state = {
   notifications: [],
   documents: { folders: new WorldList(), tables: new WorldList(), journal: new WorldList() },
   draws: [],
-  drawIndex: 0
+  drawIndex: 0,
+  rolls: [],
+  rollQueue: []
 };
 
 /** Faces the next d6 rolls will show, in order. Unqueued dice show 4. */
@@ -193,6 +195,13 @@ function mockDocumentClass(documentName, collection, embedded = {}) {
     get visible() { return this._visible ?? true; }
     set visible(value) { this._visible = value; }
 
+    /** RollTable#roll: private, no chat. Lands on the next index in state.rollQueue, else the first. */
+    async roll() {
+      state.rolls.push(this);
+      const result = this.results?.[state.rollQueue.shift() ?? 0];
+      return { roll: null, results: result ? [result] : [] };
+    }
+
     /** RollTable#draw: returns the result at state.drawIndex (default the first) and counts the draw. */
     async draw(options) {
       state.draws.push({ table: this, options });
@@ -220,6 +229,8 @@ export function resetDocuments() {
   for (const list of Object.values(state.documents)) list.length = 0;
   state.draws.length = 0;
   state.drawIndex = 0;
+  state.rolls.length = 0;
+  state.rollQueue.length = 0;
 }
 
 export function installFoundry() {
