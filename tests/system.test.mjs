@@ -160,6 +160,19 @@ describe("bear sheet", () => {
     assert.match(html, /Night guard\./);
     assert.match(html, /HH-RQ5P/);
   });
+
+  // Foundry's FormDataExtended submits every [data-edit] element: an <img> sends its src, anything
+  // else sends its innerHTML. A data-edit on the portrait button sent "<img ...>" as the actor's img,
+  // which failed validation and threw away every edit on the sheet.
+  it("only puts data-edit on images, so form submits stay valid", async () => {
+    const { html: bearHtml } = await renderBear(makeBear());
+    const npcSheet = new NpcSheet({ document: makeNpc() });
+    const npcHtml = await renderTemplate(NpcSheet.PARTS.dossier.template, await npcSheet._prepareContext({}));
+    for (const html of [bearHtml, npcHtml]) {
+      const tags = [...html.matchAll(/<(\w+)[^>]*\sdata-edit=/g)].map(m => m[1].toLowerCase());
+      assert.ok(tags.every(tag => tag === "img"), `data-edit found on <${tags.join(">, <")}>`);
+    }
+  });
 });
 
 describe("rolling", () => {
