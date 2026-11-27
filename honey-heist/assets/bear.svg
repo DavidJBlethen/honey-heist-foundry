@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
+  <!-- Sticker outline so the token reads on any map -->
+  <g fill="#fff4dc" stroke="#fff4dc" stroke-width="16" stroke-linejoin="round">
+    <circle cx="60" cy="92" r="26"/>
+    <circle cx="196" cy="92" r="26"/>
+    <circle cx="128" cy="152" r="80"/>
+    <g transform="rotate(-8 128 80)">
+      <ellipse cx="128" cy="80" rx="60" ry="12"/>
+      <path d="M92 80C92 56 102 42 128 42C154 42 164 56 164 80Z"/>
+    </g>
+  </g>
+
+  <!-- Ears and head -->
+  <g stroke="#3a2414" stroke-width="4" stroke-linejoin="round">
+    <circle cx="60" cy="92" r="26" fill="#8c4f1e"/>
+    <circle cx="196" cy="92" r="26" fill="#8c4f1e"/>
+  </g>
+  <circle cx="61" cy="95" r="13" fill="#c98a52"/>
+  <circle cx="195" cy="95" r="13" fill="#c98a52"/>
+  <circle cx="128" cy="152" r="80" fill="#8c4f1e" stroke="#3a2414" stroke-width="4"/>
+
+  <!-- Face -->
+  <ellipse cx="128" cy="186" rx="43" ry="31" fill="#e6b77d"/>
+  <path d="M88 125Q100 115 113 123" fill="none" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/>
+  <path d="M143 128Q155 124 168 128" fill="none" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="101" cy="142" r="8" fill="#2a1a0e"/>
+  <circle cx="155" cy="142" r="8" fill="#2a1a0e"/>
+  <circle cx="104" cy="139" r="2.6" fill="#fff"/>
+  <circle cx="158" cy="139" r="2.6" fill="#fff"/>
+  <path d="M112 168Q128 159 144 168Q142 179 128 183Q114 179 112 168Z" fill="#2a1a0e"/>
+  <ellipse cx="121" cy="168" rx="4.5" ry="2.2" fill="#fff" fill-opacity=".45"/>
+  <path d="M128 183V192M112 194Q120 202 128 193Q136 202 144 194" fill="none" stroke="#2a1a0e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Fedora with a honey band -->
+  <g transform="rotate(-8 128 80)" stroke="#1f222a" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="128" cy="80" rx="60" ry="12" fill="#2f333d"/>
+    <path d="M92 80C92 56 102 42 128 42C154 42 164 56 164 80Z" fill="#3c414d"/>
+    <path d="M92.6 67H163.4V79H92.6Z" fill="#e59a10"/>
+    <path d="M113 48Q128 57 143 48" fill="none"/>
+  </g>
+</svg>

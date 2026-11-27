@@ -1,0 +1,86 @@
+<div class="hh-dossier">
+  <input class="hh-name" type="text" name="name" value="{{actor.name}}" spellcheck="false"
+         placeholder="{{localize 'HONEY.Placeholder.Name'}}" aria-label="{{localize 'HONEY.Field.Name'}}">
+
+  <div class="hh-profile">
+    <figure class="hh-mugshot">
+      <button type="button" class="hh-mugshot__photo" data-action="editImage" data-edit="img"
+              aria-label="{{localize 'HONEY.Field.Portrait'}}"{{#if editable}} data-tooltip="{{localize 'HONEY.Field.Portrait'}}"{{/if}}>
+        <img src="{{actor.img}}" alt="">
+      </button>
+      <figcaption class="hh-mugshot__board">{{caseNumber}}</figcaption>
+    </figure>
+
+    <div class="hh-fields">
+      {{#each profileFields}}
+      <label class="hh-field">
+        <span class="hh-field__label">{{label}}</span>
+        <input type="text" name="{{name}}" value="{{value}}" placeholder="{{placeholder}}">
+      </label>
+      {{/each}}
+    </div>
+  </div>
+
+  <section class="hh-stats">
+    <div class="hh-stat hh-stat--bear">
+      <span class="hh-stat__value">{{stats.bear.value}}</span>
+      <span class="hh-stat__name">{{stats.bear.label}}</span>
+    </div>
+    <div class="hh-stat hh-stat--criminal">
+      <span class="hh-stat__value">{{stats.criminal.value}}</span>
+      <span class="hh-stat__name">{{stats.criminal.label}}</span>
+    </div>
+
+    <div class="hh-bar" style="--hh-balance: {{balance}}">
+      {{#each track}}<span class="hh-bar__cell hh-bar__cell--{{this}}"></span>{{/each}}
+      <div class="hh-shift">
+        <button type="button" class="hh-shift__btn{{#unless canShiftToBear}} is-disabled{{/unless}}"
+                data-action="shift" data-from="criminal" data-to="bear"
+                aria-disabled="{{#if canShiftToBear}}false{{else}}true{{/if}}"
+                data-tooltip="{{localize 'HONEY.Shift.ToBear'}}" aria-label="{{localize 'HONEY.Shift.ToBear'}}">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button type="button" class="hh-shift__btn{{#unless canShiftToCriminal}} is-disabled{{/unless}}"
+                data-action="shift" data-from="bear" data-to="criminal"
+                aria-disabled="{{#if canShiftToCriminal}}false{{else}}true{{/if}}"
+                data-tooltip="{{localize 'HONEY.Shift.ToCriminal'}}" aria-label="{{localize 'HONEY.Shift.ToCriminal'}}">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="hh-roll hh-roll--bear" role="group" aria-label="{{stats.bear.rollLabel}}">
+      <span class="hh-roll__label">{{localize "HONEY.Roll.Label"}}</span>
+      {{#each stats.bear.dice}}
+      <button type="button" class="hh-die" data-action="roll" data-stat="bear" data-count="{{count}}"
+              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}">{{count}}</button>
+      {{/each}}
+    </div>
+    <p class="hh-hint">{{localize "HONEY.Roll.Hint"}}</p>
+    <div class="hh-roll hh-roll--criminal" role="group" aria-label="{{stats.criminal.rollLabel}}">
+      <span class="hh-roll__label">{{localize "HONEY.Roll.Label"}}</span>
+      {{#each stats.criminal.dice}}
+      <button type="button" class="hh-die" data-action="roll" data-stat="criminal" data-count="{{count}}"
+              data-tooltip="{{tooltip}}" aria-label="{{tooltip}}">{{count}}</button>
+      {{/each}}
+    </div>
+  </section>
+
+  {{#if maxed}}
+  <div class="hh-banner" role="status">
+    <strong class="hh-banner__headline">{{maxedHeadline}}</strong>
+    <span class="hh-banner__detail">{{maxedDetail}}</span>
+  </div>
+  {{/if}}
+
+  <section class="hh-notes">
+    <label class="hh-note">
+      <span class="hh-field__label">{{localize "HONEY.Field.Stuff"}}</span>
+      <textarea name="system.stuff" rows="5" placeholder="{{localize 'HONEY.Placeholder.Stuff'}}">{{system.stuff}}</textarea>
+    </label>
+    <label class="hh-note">
+      <span class="hh-field__label">{{localize "HONEY.Field.Notes"}}</span>
+      <textarea name="system.notes" rows="5" placeholder="{{localize 'HONEY.Placeholder.Notes'}}">{{system.notes}}</textarea>
+    </label>
+  </section>
+</div>

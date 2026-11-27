@@ -1,0 +1,132 @@
+import { STATS, STAT_MAX, SYSTEM_ID, rollStat, shiftStat, statLabel } from "./dice.mjs";
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ActorSheetV2 } = foundry.applications.sheets;
+
+const TEMPLATES = `systems/${SYSTEM_ID}/templates`;
+const DICE_COUNTS = [1, 2, 3, 4, 5];
+
+/** Shared behaviour: the manila dossier look, autosave, and portrait picking. */
+class HoneyActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["honey-heist"],
+    form: { submitOnChange: true },
+    window: { resizable: true },
+    actions: {
+      editImage: HoneyActorSheet.#onEditImage
+    }
+  };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const actor = this.document;
+    return Object.assign(context, {
+      actor,
+      system: actor.system,
+      editable: this.isEditable,
+      caseNumber: `HH-${(actor.id ?? "0000").slice(-4).toUpperCase()}`
+    });
+  }
+
+  static async #onEditImage() {
+    if (!this.isEditable) return;
+    const { FilePicker } = foundry.applications.apps;
+    const picker = new (FilePicker.implementation ?? FilePicker)({
+      type: "image",
+      current: this.document.img,
+      callback: path => this.document.update({ img: path })
+    });
+    return picker.browse();
+  }
+}
+
+export class BearSheet extends HoneyActorSheet {
+  static DEFAULT_OPTIONS = {
+    classes: ["bear-sheet"],
+    position: { width: 600, height: "auto" },
+    window: { icon: "fa-solid fa-paw" },
+    actions: {
+      roll: BearSheet.#onRoll,
+      shift: BearSheet.#onShift
+    }
+  };
+
+  static PARTS = {
+    dossier: { template: `${TEMPLATES}/bear-sheet.hbs` }
+  };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const system = this.document.system;
+    const bear = system.bear.value;
+    const criminal = system.criminal.value;
+    const i18n = game.i18n;
+
+    const field = (key, label, placeholder) => ({
+      name: `system.${key}`,
+      value: system[key],
+      label: i18n.localize(`HONEY.Field.${label}`),
+      placeholder: i18n.localize(`HONEY.Placeholder.${placeholder ?? label}`)
+    });
+
+    const stats = Object.fromEntries(STATS.map(key => {
+      const label = statLabel(key);
+      return [key, {
+        label,
+        value: system[key].value,
+        rollLabel: i18n.format("HONEY.Roll.Group", { stat: label }),
+        dice: DICE_COUNTS.map(count => ({
+          count,
+          tooltip: i18n.format("HONEY.Roll.Tooltip", { count, stat: label })
+        }))
+      }];
+    }));
+
+    const maxed = bear >= STAT_MAX ? "bear" : criminal >= STAT_MAX ? "criminal" : null;
+
+    return Object.assign(context, {
+      profileFields: [
+        field("descriptor", "Descriptor"),
+        field("bearType", "BearType"),
+        field("skill", "Skill"),
+        field("role", "Role"),
+        field("hat", "Hat")
+      ],
+      stats,
+      // Bear fills from the left, Criminal from the right; any gap shows as empty cells.
+      track: Array.from({ length: STAT_MAX }, (_, i) => {
+        if (i < bear) return "bear";
+        if (i >= STAT_MAX - criminal) return "criminal";
+        return "empty";
+      }),
+      balance: Math.min(Math.max(bear / STAT_MAX, 0), 1),
+      canShiftToBear: criminal > 0 && bear < STAT_MAX,
+      canShiftToCriminal: bear > 0 && criminal < STAT_MAX,
+      maxed,
+      maxedHeadline: maxed ? i18n.localize(`HONEY.Maxed.${maxed}`) : "",
+      maxedDetail: maxed ? i18n.format("HONEY.Maxed.Detail", { stat: statLabel(maxed) }) : ""
+    });
+  }
+
+  static async #onRoll(event, target) {
+    if (!this.isEditable) return;
+    return rollStat(this.document, target.dataset.stat, Number(target.dataset.count));
+  }
+
+  static async #onShift(event, target) {
+    if (!this.isEditable) return;
+    return shiftStat(this.document, target.dataset.from, target.dataset.to);
+  }
+}
+
+export class NpcSheet extends HoneyActorSheet {
+  static DEFAULT_OPTIONS = {
+    classes: ["npc-sheet"],
+    position: { width: 560, height: "auto" },
+    window: { icon: "fa-solid fa-user-secret" }
+  };
+
+  static PARTS = {
+    dossier: { template: `${TEMPLATES}/npc-sheet.hbs` }
+  };
+}

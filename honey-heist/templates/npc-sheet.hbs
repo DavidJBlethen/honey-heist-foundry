@@ -1,0 +1,19 @@
+<div class="hh-dossier hh-dossier--npc">
+  <input class="hh-name" type="text" name="name" value="{{actor.name}}" spellcheck="false"
+         placeholder="{{localize 'HONEY.Placeholder.NPCName'}}" aria-label="{{localize 'HONEY.Field.Name'}}">
+
+  <div class="hh-profile">
+    <figure class="hh-mugshot">
+      <button type="button" class="hh-mugshot__photo" data-action="editImage" data-edit="img"
+              aria-label="{{localize 'HONEY.Field.Portrait'}}"{{#if editable}} data-tooltip="{{localize 'HONEY.Field.Portrait'}}"{{/if}}>
+        <img src="{{actor.img}}" alt="">
+      </button>
+      <figcaption class="hh-mugshot__board">{{caseNumber}}</figcaption>
+    </figure>
+
+    <label class="hh-note hh-note--tall">
+      <span class="hh-field__label">{{localize "HONEY.Field.Notes"}}</span>
+      <textarea name="system.notes" rows="9" placeholder="{{localize 'HONEY.Placeholder.NPCNotes'}}">{{system.notes}}</textarea>
+    </label>
+  </div>
+</div>

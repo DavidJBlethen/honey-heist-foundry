@@ -1,0 +1,80 @@
+{
+  "TYPES": {
+    "Actor": {
+      "bear": "Bear",
+      "npc": "NPC"
+    }
+  },
+  "HONEY": {
+    "Sheet": {
+      "Bear": "Bear dossier",
+      "NPC": "NPC file"
+    },
+    "Stat": {
+      "bear": "Bear",
+      "criminal": "Criminal"
+    },
+    "Field": {
+      "Name": "Name",
+      "Portrait": "Change portrait",
+      "Descriptor": "Descriptor",
+      "BearType": "Type of bear",
+      "Skill": "Bear skill",
+      "Role": "Role",
+      "Hat": "Hat",
+      "Stuff": "Stuff",
+      "Notes": "Notes"
+    },
+    "Placeholder": {
+      "Name": "Name this bear",
+      "NPCName": "Who is this?",
+      "Descriptor": "One word that sums them up",
+      "BearType": "Which kind of bear",
+      "Skill": "What their kind of bear does best",
+      "Role": "Their job on the heist",
+      "Hat": "Their hat",
+      "Stuff": "What they're carrying",
+      "Notes": "Plans, grudges, flashbacks",
+      "NPCNotes": "Who they are and what they're guarding"
+    },
+    "Roll": {
+      "Label": "Roll",
+      "Group": "Roll for {stat}",
+      "Tooltip": "Roll {count}d6 for {stat}",
+      "Hint": "Roll one die, plus one for each thing in your favor.",
+      "Heading": "{stat} roll",
+      "Target": "Needs {threshold} or under on any die",
+      "Impossible": "Can't succeed with {stat} at {value}",
+      "Certain": "Can't fail with {stat} at {value}",
+      "Success": "Success",
+      "Failure": "Failure",
+      "Flavor": {
+        "bear": {
+          "success": "Pure, unstoppable bear.",
+          "failure": "Even bears have off days."
+        },
+        "criminal": {
+          "success": "Smooth. Very smooth.",
+          "failure": "The plan has a hole in it."
+        }
+      }
+    },
+    "Shift": {
+      "ToBear": "Move a point from Criminal to Bear",
+      "ToCriminal": "Move a point from Bear to Criminal"
+    },
+    "Maxed": {
+      "bear": "All bear, no crime.",
+      "criminal": "All crime, no bear.",
+      "Detail": "{stat} has hit 6."
+    },
+    "Setting": {
+      "RollRule": {
+        "Name": "Success on",
+        "Hint": "How each die is compared to Bear or Criminal.",
+        "lte": "A die equal to or under the stat",
+        "lt": "A die under the stat"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<div class="hh-card hh-card--{{stat}} {{#if success}}is-success{{else}}is-failure{{/if}}">
+  <header class="hh-card__header">
+    <span class="hh-card__heading">{{heading}}</span>
+    <span class="hh-card__target">{{target}}</span>
+  </header>
+  <ol class="hh-card__dice">
+    {{#each dice}}<li class="hh-card__die{{#if hit}} is-hit{{/if}}">{{result}}</li>{{/each}}
+  </ol>
+  <footer class="hh-card__footer">
+    <span class="hh-stamp">{{outcome}}</span>
+    <span class="hh-card__flavor">{{flavor}}</span>
+  </footer>
+</div>

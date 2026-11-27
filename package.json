@@ -1,0 +1,22 @@
+{
+  "name": "honey-heist-foundry",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Development repo for an unofficial Foundry VTT system for Honey Heist",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "preview": "node tools/preview.mjs",
+    "build": "node --test && node tools/build.mjs",
+    "link": "node tools/link.mjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "fflate": "^0.8.3",
+    "handlebars": "^4.7.10",
+    "playwright": "^1.65.1"
+  }
+}

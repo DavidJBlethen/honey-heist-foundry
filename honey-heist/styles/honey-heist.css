@@ -1,0 +1,462 @@
+/* Honey Heist: a bear's police file, typed on manila.
+   The one loud element is the Bear/Criminal tug-of-war bar. */
+
+.honey-heist,
+.hh-card {
+  --hh-paper: #ecd5a3;
+  --hh-paper-light: #f6ebcd;
+  --hh-paper-edge: #cfae6c;
+  --hh-ink: #36230f;
+  --hh-ink-soft: #6b5332;
+  --hh-rule: rgba(54, 35, 15, 0.3);
+  --hh-honey: #e59a10;
+  --hh-bear: #8c4f1e;
+  --hh-criminal: #263352;
+  --hh-stamp: #b33a2b;
+  --hh-on-dark: #f6ead0;
+  --hh-type: "HH Typewriter", "Courier Prime", "Courier New", monospace;
+  --hh-stencil: "HH Stencil", Impact, "Arial Narrow", sans-serif;
+}
+
+/* ---------- Window ---------- */
+
+.honey-heist.sheet .window-content {
+  padding: 0;
+  overflow: hidden auto;
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  color-scheme: light;
+}
+
+.honey-heist .hh-dossier {
+  container-type: inline-size;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 100%;
+  padding: 46px 26px 26px;
+  background:
+    url("../assets/drip.svg") 0 0 / 160px 40px repeat-x,
+    radial-gradient(140% 90% at 0% 0%, rgba(255, 250, 232, 0.55), transparent 55%),
+    var(--hh-paper);
+  color: var(--hh-ink);
+  font: 400 15px/1.4 var(--hh-type);
+}
+
+/* ---------- Typed fields ---------- */
+
+.honey-heist.sheet .hh-name,
+.honey-heist.sheet .hh-field input,
+.honey-heist.sheet .hh-note textarea {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  color: var(--hh-ink);
+  cursor: text;
+}
+
+.honey-heist.sheet .hh-name {
+  padding: 0 2px 6px;
+  border-bottom: 2px solid var(--hh-ink);
+  font: 400 30px/1.15 var(--hh-type);
+}
+
+.honey-heist.sheet .hh-field input {
+  padding: 1px 2px 3px;
+  border-bottom: 1px dashed var(--hh-rule);
+  font: 400 16px/1.3 var(--hh-type);
+}
+
+.honey-heist.sheet .hh-name::placeholder,
+.honey-heist.sheet .hh-field input::placeholder,
+.honey-heist.sheet .hh-note textarea::placeholder {
+  color: var(--hh-ink-soft);
+  opacity: 0.55;
+}
+
+.honey-heist.sheet .hh-name:focus,
+.honey-heist.sheet .hh-field input:focus,
+.honey-heist.sheet .hh-note textarea:focus {
+  background-color: rgba(229, 154, 16, 0.2);
+  border-bottom-color: var(--hh-ink);
+  border-bottom-style: solid;
+}
+
+.honey-heist .hh-field__label {
+  color: var(--hh-ink-soft);
+  font-size: 13px;
+}
+
+/* ---------- Mugshot + identity ---------- */
+
+.honey-heist .hh-profile {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.honey-heist .hh-mugshot {
+  margin: 0;
+  padding: 7px 7px 0;
+  background: var(--hh-paper-light);
+  box-shadow: 0 1px 1px rgba(54, 35, 15, 0.2), 0 10px 18px -12px rgba(54, 35, 15, 0.7);
+  transform: rotate(-1.5deg);
+}
+
+.honey-heist.sheet .hh-mugshot__photo {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 13px, rgba(38, 51, 82, 0.22) 13px 14px),
+    #d6d9d2;
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-mugshot__photo:disabled { cursor: default; }
+
+.honey-heist .hh-mugshot__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+
+.honey-heist .hh-mugshot__board {
+  margin: 7px -7px 0;
+  padding: 7px 0 6px;
+  background: var(--hh-criminal);
+  color: var(--hh-on-dark);
+  font: 400 15px/1 var(--hh-stencil);
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.honey-heist .hh-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 13px;
+  padding-top: 8px;
+}
+
+.honey-heist .hh-field { display: contents; }
+
+/* ---------- Bear vs Criminal ---------- */
+
+.honey-heist .hh-stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bear . criminal"
+    "bar bar bar"
+    "rollbear hint rollcriminal";
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 10px;
+}
+
+.honey-heist .hh-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.honey-heist .hh-stat--bear { grid-area: bear; color: var(--hh-bear); }
+.honey-heist .hh-stat--criminal { grid-area: criminal; flex-direction: row-reverse; color: var(--hh-criminal); }
+
+.honey-heist .hh-stat__value { font: 400 56px/0.85 var(--hh-stencil); }
+.honey-heist .hh-stat__name { font-size: 19px; }
+
+.honey-heist .hh-bar {
+  grid-area: bar;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  height: 38px;
+  padding: 3px;
+  border: 2px solid var(--hh-ink);
+  border-radius: 7px;
+  background: var(--hh-paper-light);
+}
+
+.honey-heist .hh-bar__cell { border-radius: 3px; }
+
+.honey-heist .hh-bar__cell--bear {
+  background: linear-gradient(to bottom, #b0692b, var(--hh-bear) 55%);
+}
+
+/* Pinstripe suit fabric */
+.honey-heist .hh-bar__cell--criminal {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(246, 234, 208, 0.16) 7px 8px),
+    var(--hh-criminal);
+}
+
+.honey-heist .hh-bar__cell--empty { border: 1px dashed var(--hh-rule); }
+
+/* Shift handle sits on the line between Bear and Criminal */
+.honey-heist .hh-shift {
+  position: absolute;
+  top: 50%;
+  left: clamp(34px, calc(var(--hh-balance) * 100%), calc(100% - 34px));
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid var(--hh-ink);
+  border-radius: 999px;
+  background: var(--hh-paper-light);
+  box-shadow: 0 2px 0 rgba(54, 35, 15, 0.35);
+}
+
+.honey-heist.sheet .hh-shift__btn {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--hh-ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-shift__btn:hover { background: var(--hh-honey); }
+
+.honey-heist.sheet .hh-shift__btn.is-disabled {
+  background: none;
+  opacity: 0.28;
+  cursor: default;
+}
+
+.honey-heist .hh-roll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.honey-heist .hh-roll--bear { grid-area: rollbear; --hh-stat: var(--hh-bear); }
+.honey-heist .hh-roll--criminal { grid-area: rollcriminal; justify-self: end; --hh-stat: var(--hh-criminal); }
+
+.honey-heist .hh-roll__label {
+  margin-right: 4px;
+  color: var(--hh-ink-soft);
+  font-size: 13px;
+}
+
+.honey-heist.sheet .hh-die {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--hh-stat);
+  border-radius: 6px;
+  color: var(--hh-stat);
+  font: 400 15px/1 var(--hh-stencil);
+  cursor: pointer;
+}
+
+.honey-heist.sheet .hh-die:hover {
+  background: var(--hh-stat);
+  color: var(--hh-on-dark);
+}
+
+.honey-heist.sheet .hh-die:active { transform: translateY(1px); }
+
+.honey-heist .hh-hint {
+  grid-area: hint;
+  margin: 0;
+  color: var(--hh-ink-soft);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.honey-heist.sheet .hh-die:focus-visible,
+.honey-heist.sheet .hh-shift__btn:focus-visible,
+.honey-heist.sheet .hh-mugshot__photo:focus-visible {
+  outline: 2px solid var(--hh-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Stat at 6 ---------- */
+
+.honey-heist .hh-banner {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 9px 22px 8px;
+  border: 4px double var(--hh-stamp);
+  border-radius: 6px;
+  color: var(--hh-stamp);
+  text-align: center;
+  transform: rotate(-1.5deg);
+}
+
+.honey-heist .hh-banner__headline { font: 400 22px/1.1 var(--hh-stencil); }
+.honey-heist .hh-banner__detail { font-size: 13px; }
+
+/* ---------- Notes ---------- */
+
+.honey-heist .hh-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.honey-heist .hh-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.honey-heist.sheet .hh-note textarea {
+  min-height: calc(1.5em * 5 + 1px);
+  padding: 0 2px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  resize: vertical;
+  font: 400 15px/1.5 var(--hh-type);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(1.5em - 1px), var(--hh-rule) calc(1.5em - 1px) 1.5em);
+  background-attachment: local;
+}
+
+.honey-heist.sheet .hh-note--tall textarea { min-height: calc(1.5em * 9 + 1px); }
+
+/* ---------- Narrow windows ---------- */
+
+@container (max-width: 500px) {
+  .honey-heist .hh-profile { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
+  .honey-heist .hh-dossier--npc .hh-profile { grid-template-columns: minmax(0, 1fr); }
+  .honey-heist .hh-dossier--npc .hh-mugshot { width: 140px; }
+  .honey-heist .hh-fields { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .honey-heist .hh-field + .hh-field .hh-field__label { margin-top: 10px; }
+  .honey-heist .hh-notes { grid-template-columns: minmax(0, 1fr); }
+  .honey-heist .hh-stats {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "bear criminal"
+      "bar bar"
+      "rollbear rollbear"
+      "rollcriminal rollcriminal"
+      "hint hint";
+  }
+  .honey-heist .hh-roll--criminal { justify-self: start; }
+  .honey-heist .hh-stat--criminal { justify-self: end; }
+}
+
+/* ---------- Chat cards ---------- */
+
+.hh-card {
+  overflow: hidden;
+  border: 1px solid var(--hh-paper-edge);
+  border-radius: 4px;
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  font: 400 14px/1.35 var(--hh-type);
+}
+
+.hh-card--bear { --hh-stat: var(--hh-bear); }
+.hh-card--criminal { --hh-stat: var(--hh-criminal); }
+
+.hh-card .hh-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 7px 10px 6px;
+  background: var(--hh-stat);
+  color: var(--hh-on-dark);
+}
+
+.hh-card .hh-card__heading { font: 400 16px/1.1 var(--hh-stencil); }
+.hh-card .hh-card__target { font-size: 12px; }
+
+.hh-card .hh-card__dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 10px 2px;
+  list-style: none;
+}
+
+.hh-card .hh-card__die {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 2px solid var(--hh-stat);
+  border-radius: 6px;
+  color: var(--hh-stat);
+  font: 400 17px/1 var(--hh-stencil);
+  opacity: 0.55;
+}
+
+.hh-card .hh-card__die.is-hit {
+  background: var(--hh-stat);
+  color: var(--hh-on-dark);
+  opacity: 1;
+}
+
+.hh-card .hh-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 12px;
+}
+
+.hh-card .hh-stamp {
+  flex: none;
+  padding: 4px 8px 3px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  color: var(--hh-stat);
+  font: 400 16px/1 var(--hh-stencil);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+}
+
+.hh-card.is-failure .hh-stamp { color: var(--hh-stamp); }
+
+.hh-card .hh-card__flavor {
+  color: var(--hh-ink-soft);
+  font-size: 13px;
+}
+
+.hh-card--maxed {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 12px 14px;
+  text-align: center;
+}
+
+.hh-card--maxed .hh-stamp {
+  padding: 7px 14px 6px;
+  border: 4px double var(--hh-stamp);
+  color: var(--hh-stamp);
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transform: rotate(-3deg);
+}

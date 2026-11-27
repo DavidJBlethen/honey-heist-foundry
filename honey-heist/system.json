@@ -1,0 +1,37 @@
+{
+  "id": "honey-heist",
+  "title": "Honey Heist",
+  "description": "Unofficial fan-made system for Honey Heist, the one-page RPG by Grant Howitt. Bear dossiers, Bear and Criminal rolls, and moving points between the two. The game's own text and tables are not included.",
+  "version": "1.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": [
+    "honey-heist.mjs"
+  ],
+  "styles": [
+    "styles/fonts.css",
+    "styles/honey-heist.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "bear": {},
+      "npc": {}
+    }
+  },
+  "primaryTokenAttribute": "bear",
+  "secondaryTokenAttribute": "criminal",
+  "initiative": "1d6",
+  "grid": {
+    "distance": 5,
+    "units": "ft"
+  }
+}
