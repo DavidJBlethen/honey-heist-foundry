@@ -15,19 +15,6 @@ In Foundry's setup screen, go to **Game Systems** > **Install System**, and past
 
 [`honey-heist/README.md`](honey-heist/README.md) explains how to play with it.
 
-## Developing
-
-The system itself lives in `honey-heist/`; everything else is for developing it.
-
-### Quick start
-
-    npm install
-    npm test
-    npm run link -- "/path/to/FoundryVTT"    # the folder that contains Data/
-    npm run build                            # writes dist/honey-heist.zip
-
-`CLAUDE.md` explains how the code is organized and the rules for changing it.
-
 ## License
 
 MIT for this package's code and original art (see `LICENSE`). Honey Heist belongs to Grant Howitt.
