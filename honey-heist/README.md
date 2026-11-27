@@ -16,15 +16,35 @@ To update, replace the whole `honey-heist` folder. Worlds keep their bears.
 ## Play
 
 - **Bear** actors open a dossier sheet; **NPC** actors open a simple file.
-- **Roll:** under Bear or Criminal, click 1–5 to roll that many d6. Any die at or under the stat is a success.
+- **Roll:** under Bear or Criminal, **Roll** throws one die; **Skill or role** throws two and keeps
+  the lowest. A die at or under the stat is a success.
 - **Move a point:** the arrows on the bar move one point between Bear and Criminal.
   When either stat reaches 6, the sheet shows a stamp and a card goes to chat.
+- **Lock in / Edit:** lock a finished bear so a stray click can't change its name, profile or
+  portrait. Rolls, point moves and notes stay open.
+- **Portraits:** each bear gets a drawn portrait from its type of bear, descriptor, role and hat,
+  redrawn when those change. Pick your own image to stop that; "Use drawn portrait" brings it back.
 - **Tokens** can show Bear and Criminal as bars out of 6. New bears get a linked token.
 - **World setting** "Success on" switches to strictly-under if your table plays it that way.
-- **Macros:** `game.honeyHeist.rollStat(actor, "bear", 2)` and
-  `game.honeyHeist.shiftStat(actor, "criminal", "bear")`.
+
+## Your rules PDF (GM)
+
+- **Import rules from PDF** (Configure Settings > Honey Heist) reads your copy of the rules: each
+  numbered list becomes a roll table and the rest a journal. It needs a PDF with real text, not a
+  scan. Importing again updates the same tables and journal.
+- **Sheet dice:** Descriptor, Type of bear, Role and Hat get a die (and **Roll all**) once a table is
+  linked to them. An import links them; change the links under **Link roll tables**.
+- **Plan a heist** (top of the Journal sidebar) rolls the setup tables privately. Reroll or pick
+  each line, then write it to a GM-only journal laid out as a case file. Choose the tables under
+  **Choose heist tables**.
+
+## Macros
+
+`game.honeyHeist.rollStat(actor, "bear", 2)`, `game.honeyHeist.shiftStat(actor, "criminal", "bear")`,
+`game.honeyHeist.rollField(actor, "hat")`, `game.honeyHeist.rollAllFields(actor)`,
+`game.honeyHeist.planHeist()`, `game.honeyHeist.openPdfImport()`.
 
 ## Credits
 
 Fonts: Special Elite (Apache 2.0) and Black Ops One (SIL OFL 1.1), licenses in `fonts/`.
-Default bear portrait: original art made for this package.
+Bear portraits, faces, props and hats: original art made for this package.

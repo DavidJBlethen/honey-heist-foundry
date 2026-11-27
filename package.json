@@ -1,6 +1,6 @@
 {
   "name": "honey-heist-foundry",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Development repo for an unofficial Foundry VTT system for Honey Heist",
   "type": "module",

@@ -144,18 +144,22 @@ Checked by the user in v14.364 (2026-11-27, version 1.1.1):
 - the rules PDF import makes the roll tables and the journal, with tables embedded
 - field dice roll their linked tables and fill the fields, including Type of bear into Bear skill
 
+Checked in v14.364 (2026-11-27, version 1.2.0):
+
+- drawn portraits with all four layers on the sheet, and as token art on the canvas
+
 ## Not verified yet
 
 Not checked in a real Foundry. Read the console (F12) for errors and deprecation warnings when you do:
 
 - `FilePicker.implementation` in the portrait picker
-- roll visibility other than public (GM only, blind, self) through `roll.toMessage` and `RollTable#draw`
+- roll visibility other than public (GM only, blind, self) through `roll.toMessage`
 - token bars from `CONFIG.Actor.trackableAttributes`
 - the chat card when a stat reaches 6
 - a player (not GM) rolling field dice on a linked table
 - NPC sheets
-- the heist planner and its Journal sidebar button
-- drawn portraits as token art on the canvas (sheet and chat use plain `<img>`)
+- the heist planner, its Journal sidebar button, and the case-file journal styling
+- Lock in / Edit, and Roll all
 
 ## Releasing
 
